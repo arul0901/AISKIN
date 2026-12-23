@@ -8,7 +8,7 @@
 
 const IMAGES = {
   heroPortrait:
-    'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&F=1400&fm=webp&q=85',
+    'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=1400&fm=webp&q=85',
   facialGlow:
     'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=1200&fm=webp&q=85',
   skinTexture:
@@ -30,7 +30,7 @@ const IMAGES = {
   skinLesion:
     'https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?auto=format&fit=crop&w=1200&fm=webp&q=85',
   clinicInterior:
-    '/AISKIN-portrait.png',
+    '/clinic/reception-vertical.jpg',
   clinicConsultation:
     'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1200&fm=webp&q=85',
 } as const
@@ -789,6 +789,7 @@ export const LASER_BODY_AREAS: LaserBodyArea[] = [
     assessmentNote: 'Comprehensive medical assessment determines session pacing and aftercare.',
   },
 ]
+
 
 
 
