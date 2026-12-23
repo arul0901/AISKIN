@@ -1,7 +1,7 @@
-﻿import { useRef, useState } from 'react'
+﻿import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
-import { ArrowLeft, ArrowRight, ArrowUpRight, ShieldCheck } from 'lucide-react'
+import gsap from 'gsap'
+import { ArrowRight, ArrowUpRight, Plus } from 'lucide-react'
 import { MaskedHeading } from '../ui/MaskedHeading'
 import { FEATURED_TREATMENTS } from '../../data/treatments'
 import { useReducedMotionPref } from '../../hooks/useReducedMotionPref'
@@ -25,46 +25,209 @@ const CATEGORY_LABELS: Record<string, string> = {
 }
 
 export function FeaturedTreatmentsCarousel() {
-  const scrollRef = useRef<HTMLDivElement>(null)
-  const [activeSlide, setActiveSlide] = useState(0)
-  const { prefersReduced } = useReducedMotionPref()
+  const [activeIndex, setActiveIndex] = useState(0)
+  const [prevIndex, setPrevIndex] = useState<number | null>(null)
 
-  const scrollByCard = (direction: 'left' | 'right') => {
-    if (!scrollRef.current) return
-    const cardWidth = scrollRef.current.firstElementChild?.clientWidth ?? 360
-    const delta = direction === 'left' ? -(cardWidth + 24) : cardWidth + 24
-    scrollRef.current.scrollBy({ left: delta, behavior: 'smooth' })
+  const imageStageRef = useRef<HTMLDivElement>(null)
+  const incomingLayerRef = useRef<HTMLDivElement>(null)
+  const incomingImgRef = useRef<HTMLImageElement>(null)
+  const overlayTextRef = useRef<HTMLDivElement>(null)
+  const progressFillRef = useRef<HTMLDivElement>(null)
+  const panelRefs = useRef<Array<HTMLDivElement | null>>([])
+  const itemRefs = useRef<Array<HTMLDivElement | null>>([])
+  const touchStartXRef = useRef<number | null>(null)
+
+  const { prefersReduced, allowHeavyMotion } = useReducedMotionPref()
+
+  const total = FEATURED_TREATMENTS.length
+  const activeTreatment = FEATURED_TREATMENTS[activeIndex]
+  const activeTitle = DISPLAY_TITLES[activeTreatment.id] ?? activeTreatment.name
+  const activeCategory =
+    CATEGORY_LABELS[activeTreatment.id] ?? 'Clinical Care'
+
+  const prevTreatment =
+    prevIndex !== null ? FEATURED_TREATMENTS[prevIndex] : null
+
+  // Preload next likely treatment image
+  useEffect(() => {
+    const nextIdx = (activeIndex + 1) % total
+    const nextImg = new Image()
+    nextImg.src = FEATURED_TREATMENTS[nextIdx].image
+  }, [activeIndex, total])
+
+  // Synchronized GSAP animations: image clip-path reveal, accordion height, stagger & progress
+  useEffect(() => {
+    // 1. Progress bar update
+    const ratio = (activeIndex + 1) / total
+    if (progressFillRef.current) {
+      if (prefersReduced) {
+        progressFillRef.current.style.transform = `scaleX(${ratio})`
+      } else {
+        gsap.to(progressFillRef.current, {
+          scaleX: ratio,
+          duration: 0.55,
+          ease: 'power3.out',
+        })
+      }
+    }
+
+    // 2. Accordion smooth height & staggered text reveal
+    panelRefs.current.forEach((panel, idx) => {
+      if (!panel) return
+      const isOpen = idx === activeIndex
+      const staggerEls = panel.querySelectorAll('.acc-stagger')
+
+      if (prefersReduced) {
+        panel.style.height = isOpen ? 'auto' : '0px'
+        panel.style.opacity = isOpen ? '1' : '0'
+        return
+      }
+
+      if (isOpen) {
+        gsap.killTweensOf(panel)
+        gsap.to(panel, {
+          height: 'auto',
+          opacity: 1,
+          duration: 0.45,
+          ease: 'power3.out',
+        })
+        if (staggerEls.length > 0) {
+          gsap.fromTo(
+            staggerEls,
+            { y: 10, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.4,
+              stagger: 0.06,
+              delay: 0.08,
+              ease: 'power3.out',
+              clearProps: 'transform',
+            }
+          )
+        }
+      } else {
+        gsap.killTweensOf(panel)
+        gsap.to(panel, {
+          height: 0,
+          opacity: 0,
+          duration: 0.35,
+          ease: 'power2.inOut',
+        })
+      }
+    })
+
+    // 3. Cinematic vertical clip-path image reveal + internal scale
+    if (!prefersReduced && incomingLayerRef.current) {
+      gsap.fromTo(
+        incomingLayerRef.current,
+        { clipPath: 'inset(100% 0% 0% 0%)' },
+        {
+          clipPath: 'inset(0% 0% 0% 0%)',
+          duration: 0.8,
+          ease: 'power3.out',
+        }
+      )
+    }
+
+    if (!prefersReduced && incomingImgRef.current) {
+      gsap.fromTo(
+        incomingImgRef.current,
+        { scale: 1.07 },
+        { scale: 1, duration: 0.95, ease: 'power3.out' }
+      )
+    }
+
+    if (!prefersReduced && overlayTextRef.current) {
+      gsap.fromTo(
+        overlayTextRef.current,
+        { y: 12, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.55,
+          delay: 0.2,
+          ease: 'power3.out',
+          clearProps: 'transform',
+        }
+      )
+    }
+  }, [activeIndex, prefersReduced, total])
+
+  const selectTreatment = (idx: number, scrollIntoViewOnMobile = false) => {
+    if (idx === activeIndex) return
+    setPrevIndex(activeIndex)
+    setActiveIndex(idx)
+
+    if (scrollIntoViewOnMobile && window.innerWidth < 1024) {
+      const target = itemRefs.current[idx]
+      if (target) {
+        setTimeout(() => {
+          target.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+        }, 120)
+      }
+    }
   }
 
-  const scrollToSlide = (idx: number) => {
-    if (!scrollRef.current) return
-    const cardWidth = scrollRef.current.firstElementChild?.clientWidth ?? 360
-    scrollRef.current.scrollTo({ left: idx * (cardWidth + 24), behavior: 'smooth' })
+  const handleKeyDown = (
+    e: React.KeyboardEvent<HTMLButtonElement>,
+    idx: number
+  ) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault()
+      selectTreatment((idx + 1) % total)
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault()
+      selectTreatment((idx - 1 + total) % total)
+    }
   }
 
-  const handleScroll = () => {
-    const el = scrollRef.current
-    if (!el) return
-    const cardWidth = el.firstElementChild?.clientWidth ?? 360
-    const idx = Math.round(el.scrollLeft / (cardWidth + 24))
-    setActiveSlide(Math.max(0, Math.min(FEATURED_TREATMENTS.length - 1, idx)))
+  // Gentle desktop pointer parallax on the left photograph
+  const handleImageMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!allowHeavyMotion || !incomingImgRef.current) return
+    const rect = e.currentTarget.getBoundingClientRect()
+    const nx = (e.clientX - rect.left) / rect.width - 0.5
+    const ny = (e.clientY - rect.top) / rect.height - 0.5
+    gsap.to(incomingImgRef.current, {
+      x: -nx * 14,
+      y: -ny * 14,
+      duration: 0.7,
+      ease: 'power2.out',
+    })
+  }
+
+  const handleImageMouseLeave = () => {
+    if (!allowHeavyMotion || !incomingImgRef.current) return
+    gsap.to(incomingImgRef.current, {
+      x: 0,
+      y: 0,
+      duration: 0.7,
+      ease: 'power2.out',
+    })
+  }
+
+  // Mobile horizontal swipe between treatment photographs
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    touchStartXRef.current = e.touches[0].clientX
+  }
+
+  const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (touchStartXRef.current === null) return
+    const deltaX = e.changedTouches[0].clientX - touchStartXRef.current
+    touchStartXRef.current = null
+    if (Math.abs(deltaX) < 40) return
+    if (deltaX < 0) {
+      selectTreatment((activeIndex + 1) % total)
+    } else {
+      selectTreatment((activeIndex - 1 + total) % total)
+    }
   }
 
   return (
-    <section className="relative bg-gradient-to-b from-[#702D35] via-[#592128] to-[#451A23] text-[#FCF5F2] py-14 md:py-28 overflow-hidden">
-      {/* Subtle Ambient Studio Glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-28 right-1/4 h-[26rem] w-[26rem] rounded-full bg-[#F7C1C1]/12 blur-[130px]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 left-10 h-72 w-72 rounded-full bg-[#D4AF7A]/10 blur-[110px]"
-      />
-
-      <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-        {/* Header & Controls */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 sm:gap-6 mb-8 sm:mb-12 md:mb-14">
+    <section className="relative bg-gradient-to-b from-[#702D35] via-[#592128] to-[#451A23] text-[#FCF5F2] py-16 md:py-24 overflow-hidden">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+        {/* Section Header + Progress Bar */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 md:mb-14">
           <div>
             <p className="text-[11px] uppercase tracking-[0.24em] text-[#F7C1C1] mb-3">
               Curated Modalities
@@ -75,178 +238,189 @@ export function FeaturedTreatmentsCarousel() {
             />
           </div>
 
-          <div className="flex items-center gap-4">
-            <span className="font-[family-name:var(--font-editorial)] italic text-base tracking-[0.12em] text-[#F7C1C1]">
-              0{activeSlide + 1}{' '}
-              <span className="text-[#FCF5F2]/40 not-italic text-xs">
-                / 0{FEATURED_TREATMENTS.length}
+          <div className="flex items-center gap-4 self-start md:self-end">
+            <span className="font-[family-name:var(--font-editorial)] italic text-base text-[#F7C1C1]">
+              0{activeIndex + 1}{' '}
+              <span className="not-italic text-xs text-[#FCF5F2]/45">
+                / 0{total}
               </span>
             </span>
-
-            <div className="flex items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => scrollByCard('left')}
-                aria-label="Previous featured treatment"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-[#D4AF7A]/55 bg-[#451A23]/40 text-[#F7C1C1] backdrop-blur-xs transition-all duration-300 hover:bg-[#F7C1C1] hover:border-[#F7C1C1] hover:text-[#292123] cursor-pointer"
-              >
-                <ArrowLeft className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollByCard('right')}
-                aria-label="Next featured treatment"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-[#D4AF7A]/55 bg-[#451A23]/40 text-[#F7C1C1] backdrop-blur-xs transition-all duration-300 hover:bg-[#F7C1C1] hover:border-[#F7C1C1] hover:text-[#292123] cursor-pointer"
-              >
-                <ArrowRight className="h-4 w-4" />
-              </button>
+            <div className="h-[1.5px] w-28 bg-[#F7C1C1]/20 overflow-hidden">
+              <div
+                ref={progressFillRef}
+                className="h-full w-full origin-left bg-[#F7C1C1]"
+                style={{ transform: `scaleX(${1 / total})` }}
+              />
             </div>
           </div>
         </div>
 
-        {/* Editorial Luxury Card Carousel */}
-        <div
-          ref={scrollRef}
-          onScroll={handleScroll}
-          className="flex gap-5 sm:gap-6 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-6 pt-2 -mx-5 px-5 sm:-mx-8 sm:px-8 lg:mx-0 lg:px-0"
-        >
-          {FEATURED_TREATMENTS.map((treatment, idx) => {
-            const title = DISPLAY_TITLES[treatment.id] ?? treatment.name
-            const categoryLabel = CATEGORY_LABELS[treatment.id] ?? 'Clinical Care'
-
-            return (
-              <motion.article
-                key={treatment.id}
-                
-                
-                
-                whileHover={prefersReduced ? undefined : { y: -8 }}
-                transition={{
-                  duration: 0.55,
-                  delay: idx * 0.06,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                className="group relative snap-center sm:snap-start shrink-0 w-[84vw] max-w-[315px] sm:w-[350px] lg:w-[365px] flex flex-col rounded-2xl border border-[#D4AF7A]/40 bg-gradient-to-b from-[#542027]/95 to-[#3D161E]/95 ring-1 ring-inset ring-[#F7C1C1]/12 overflow-hidden shadow-xl transition-all duration-500 hover:border-[#F7C1C1]/75 hover:shadow-2xl"
-              >
-                {/* Top Champagne-Gold Accent Line */}
-                <div
-                  aria-hidden="true"
-                  className="h-[2px] w-full bg-gradient-to-r from-transparent via-[#D4AF7A]/70 to-transparent opacity-60 group-hover:opacity-100 transition-opacity duration-500"
+        {/* Asymmetric 55% Photograph / 45% Editorial Accordion Split */}
+        <div className="grid grid-cols-1 lg:grid-cols-[55fr_45fr] gap-8 lg:gap-12 items-stretch">
+          {/* LEFT (55%): Large Treatment Photograph with Cinematic Clip-Path Transition */}
+          <div
+            ref={imageStageRef}
+            onMouseMove={handleImageMouseMove}
+            onMouseLeave={handleImageMouseLeave}
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+            className="relative aspect-[4/3] sm:aspect-[16/11] lg:aspect-auto lg:min-h-[540px] w-full overflow-hidden rounded-2xl bg-[#2F1016]"
+          >
+            {/* Outgoing Image Layer */}
+            {prevTreatment && (
+              <div className="absolute inset-0">
+                <img
+                  src={prevTreatment.image}
+                  alt={prevTreatment.imageAlt}
+                  className="h-full w-full object-cover"
                 />
+              </div>
+            )}
 
-                {/* Subtle Diagonal Sheen Sweep on Hover */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-tr from-transparent via-[#F7C1C1]/8 to-transparent transition-transform duration-1000 ease-out group-hover:translate-x-full z-20"
-                />
-
-                {/* Card Image Container */}
-                <div className="p-3 pb-0">
-                  <div className="relative aspect-[16/10] sm:aspect-[4/3.9] w-full overflow-hidden rounded-xl border border-[#F7C1C1]/15 bg-[#2A0E14]">
-                    <img
-                      src={treatment.image}
-                      alt={treatment.imageAlt}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-108"
-                    />
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-0 bg-gradient-to-t from-[#3D161E]/85 via-[#3D161E]/15 to-transparent"
-                    />
-
-                    {/* Top-Left Index & Category Glass Bar */}
-                    <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-2 rounded-full border border-[#F7C1C1]/30 bg-[#3D161E]/75 px-3 py-1 text-[10px] uppercase tracking-[0.16em] text-[#F7C1C1] backdrop-blur-md">
-                        <span className="font-[family-name:var(--font-editorial)] italic text-xs text-[#FCF5F2]">
-                          0{idx + 1}
-                        </span>
-                        <span className="h-2.5 w-[1px] bg-[#F7C1C1]/35" />
-                        <span>{categoryLabel}</span>
-                      </span>
-                    </div>
-
-                    {/* Bottom Image Metadata */}
-                    <div className="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between gap-2">
-                      {treatment.requiresMedicalAssessment ? (
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#3D161E]/70 px-2.5 py-1 text-[10px] uppercase tracking-[0.12em] text-[#FCF5F2]/85 backdrop-blur-xs">
-                          <ShieldCheck className="h-3 w-3 text-[#F7C1C1]" />
-                          <span>Medical Assessment</span>
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#3D161E]/70 px-2.5 py-1 text-[10px] uppercase tracking-[0.12em] text-[#FCF5F2]/85 backdrop-blur-xs">
-                          <span>Personalized Facial</span>
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Card Content */}
-                <div className="flex flex-1 flex-col justify-between p-4 pt-3.5 sm:p-6 sm:pt-5 space-y-3 sm:space-y-5">
-                  <div>
-                    <h3 className="font-[family-name:var(--font-display)] text-2xl sm:text-[1.7rem] text-[#FCF5F2] transition-colors duration-300 group-hover:text-[#F7C1C1]">
-                      {title}
-                    </h3>
-
-                    {/* Expanding Gold Hairline */}
-                    <div className="my-2 sm:my-3 h-[1px] w-8 bg-[#D4AF7A]/70 transition-all duration-500 group-hover:w-14 group-hover:bg-[#F7C1C1]" />
-
-                    <p className="text-xs sm:text-sm leading-relaxed text-[#FCF5F2]/75 line-clamp-2">
-                      {treatment.shortSummary}
-                    </p>
-                  </div>
-
-                  {/* Polished Action Footer */}
-                  <div className="pt-3 sm:pt-4 border-t border-[#F7C1C1]/15 flex items-center justify-between gap-3">
-                    <Link
-                      to={`/contact?treatment=${encodeURIComponent(title)}`}
-                      className="inline-flex items-center gap-2 rounded-full bg-[#FCF5F2] pl-4 pr-2.5 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#702D35] transition-all duration-300 hover:bg-[#F7C1C1] hover:text-[#292123]"
-                    >
-                      <span>Consult</span>
-                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#702D35] text-[#FCF5F2] transition-transform duration-300 group-hover:rotate-12">
-                        <ArrowUpRight className="h-3 w-3" />
-                      </span>
-                    </Link>
-
-                    <Link
-                      to={`/services?category=${treatment.categoryId}`}
-                      className="rose-underline text-xs uppercase tracking-[0.15em] text-[#F7C1C1]/85 hover:text-[#FCF5F2] py-2"
-                    >
-                      Details →
-                    </Link>
-                  </div>
-                </div>
-              </motion.article>
-            )
-          })}
-        </div>
-
-        {/* Interactive Progress Dots + Clinical Note */}
-        <div className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            {FEATURED_TREATMENTS.map((t, i) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => scrollToSlide(i)}
-                aria-label={`Go to ${DISPLAY_TITLES[t.id] ?? t.name}`}
-                className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                  i === activeSlide
-                    ? 'w-9 bg-[#F7C1C1]'
-                    : 'w-2.5 bg-[#F7C1C1]/25 hover:bg-[#F7C1C1]/50'
-                }`}
+            {/* Incoming Active Image Layer */}
+            <div
+              key={activeTreatment.id}
+              ref={incomingLayerRef}
+              className="absolute inset-0 overflow-hidden"
+            >
+              <img
+                ref={incomingImgRef}
+                src={activeTreatment.image}
+                alt={activeTreatment.imageAlt}
+                loading="lazy"
+                className="h-full w-full object-cover will-change-transform"
               />
-            ))}
+            </div>
+
+            {/* Minimal Readability Gradient Overlay */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#2F1016]/85 via-[#2F1016]/15 to-transparent"
+            />
+
+            {/* Minimal Overlay: Active Treatment Name & Category */}
+            <div
+              ref={overlayTextRef}
+              className="pointer-events-none absolute bottom-5 left-5 right-5 sm:bottom-7 sm:left-7 sm:right-7 flex items-end justify-between gap-4"
+            >
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.22em] text-[#F7C1C1]">
+                  {activeCategory}
+                </p>
+                <p className="mt-1 font-[family-name:var(--font-display)] text-2xl sm:text-3xl text-[#FCF5F2]">
+                  {activeTitle}
+                </p>
+              </div>
+              <span className="lg:hidden text-[10px] uppercase tracking-[0.16em] text-[#FCF5F2]/70">
+                Swipe →
+              </span>
+            </div>
           </div>
 
-          <p className="text-xs text-[#FCF5F2]/60">
-            Individual suitability and expected outcomes are discussed in person
-            following a clinical evaluation.
-          </p>
+          {/* RIGHT (45%): Editorial Treatment Accordion */}
+          <div
+            role="tablist"
+            aria-label="Featured Treatments Navigation"
+            className="flex flex-col justify-center divide-y divide-[#F7C1C1]/18 border-t border-b border-[#F7C1C1]/18"
+          >
+            {FEATURED_TREATMENTS.map((treatment, idx) => {
+              const isActive = idx === activeIndex
+              const title = DISPLAY_TITLES[treatment.id] ?? treatment.name
+
+              return (
+                <div
+                  key={treatment.id}
+                  ref={(el) => {
+                    itemRefs.current[idx] = el
+                  }}
+                  className={`transition-colors duration-300 ${
+                    isActive
+                      ? 'bg-[#F7C1C1] text-[#292123]'
+                      : 'bg-transparent text-[#FCF5F2] hover:bg-[#FCF5F2]/[0.04]'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    aria-expanded={isActive}
+                    onClick={() => selectTreatment(idx, true)}
+                    onKeyDown={(e) => handleKeyDown(e, idx)}
+                    className="group w-full flex items-center justify-between gap-4 px-5 sm:px-6 py-4 sm:py-5 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FCF5F2]"
+                  >
+                    <div className="flex items-baseline gap-4 min-w-0">
+                      <span
+                        className={`font-[family-name:var(--font-editorial)] italic text-sm transition-colors ${
+                          isActive ? 'text-[#702D35]' : 'text-[#F7C1C1]/70'
+                        }`}
+                      >
+                        0{idx + 1}
+                      </span>
+                      <span className="font-[family-name:var(--font-display)] text-xl sm:text-2xl truncate">
+                        {title}
+                      </span>
+                    </div>
+
+                    <span
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-all duration-300 ${
+                        isActive
+                          ? 'border-[#702D35] bg-[#702D35] text-[#FCF5F2]'
+                          : 'border-[#F7C1C1]/35 text-[#F7C1C1] group-hover:border-[#F7C1C1] group-hover:translate-x-0.5'
+                      }`}
+                    >
+                      {isActive ? (
+                        <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+                      ) : (
+                        <Plus className="h-4 w-4 transition-transform duration-300 group-hover:rotate-90" />
+                      )}
+                    </span>
+                  </button>
+
+                  {/* Expandable Description & Links */}
+                  <div
+                    ref={(el) => {
+                      panelRefs.current[idx] = el
+                    }}
+                    className="overflow-hidden"
+                    style={{
+                      height: idx === 0 ? 'auto' : 0,
+                      opacity: idx === 0 ? 1 : 0,
+                    }}
+                  >
+                    <div className="px-5 sm:px-6 pb-6 pl-12 sm:pl-14 space-y-4">
+                      <p className="acc-stagger text-xs sm:text-sm leading-relaxed text-[#292123]/82">
+                        {treatment.shortSummary}
+                      </p>
+
+                      <div className="acc-stagger flex flex-wrap items-center gap-5 pt-1">
+                        <Link
+                          to={`/services?category=${treatment.categoryId}`}
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#702D35] hover:underline"
+                        >
+                          <span>Explore Treatment</span>
+                          <ArrowUpRight className="h-3.5 w-3.5" />
+                        </Link>
+
+                        <Link
+                          to={`/contact?treatment=${encodeURIComponent(title)}`}
+                          className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] text-[#292123]/75 hover:text-[#702D35]"
+                        >
+                          <span>Book Consultation →</span>
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
         </div>
+
+        <p className="mt-8 text-xs text-[#FCF5F2]/60">
+          Individual suitability and expected outcomes are discussed in person
+          following a clinical evaluation.
+        </p>
       </div>
     </section>
   )
 }
-
-

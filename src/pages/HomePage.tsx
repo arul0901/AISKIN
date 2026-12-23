@@ -1,6 +1,7 @@
 ﻿import { SEOHead } from '../components/ui/SEOHead'
 import { HeroSection } from '../components/home/HeroSection'
 import { AboutPreviewSection } from '../components/home/AboutPreviewSection'
+import { SkincareStorySection } from '../components/home/SkincareStorySection'
 import { BentoServicesSection } from '../components/home/BentoServicesSection'
 import { VitaminScienceSection } from '../components/home/VitaminScienceSection'
 import { FeaturedTreatmentsCarousel } from '../components/home/FeaturedTreatmentsCarousel'
@@ -21,6 +22,7 @@ export default function HomePage() {
       />
       <HeroSection />
       <AboutPreviewSection />
+      <SkincareStorySection />
       <BentoServicesSection />
       <VitaminScienceSection />
       <FeaturedTreatmentsCarousel />

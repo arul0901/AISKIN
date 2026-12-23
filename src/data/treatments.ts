@@ -8,7 +8,7 @@
 
 const IMAGES = {
   heroPortrait:
-    'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=1400&fm=webp&q=85',
+    '/clinic/hero-editorial-portrait.jpg',
   facialGlow:
     'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=1200&fm=webp&q=85',
   skinTexture:
@@ -789,6 +789,7 @@ export const LASER_BODY_AREAS: LaserBodyArea[] = [
     assessmentNote: 'Comprehensive medical assessment determines session pacing and aftercare.',
   },
 ]
+
 
 
 
