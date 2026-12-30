@@ -1,4 +1,4 @@
-﻿import type { FAQItem, PractitionerProfile, TestimonialItem } from '../types/clinic'
+import type { FAQItem, PractitionerProfile, TestimonialItem } from '../types/clinic'
 
 export const CLINIC_INFO = {
   brandName: 'AISkin',
@@ -6,8 +6,8 @@ export const CLINIC_INFO = {
   experienceYears: 7,
   tagline: 'The Art of Timeless Beauty.',
   // Placeholders for verified clinic details — update before production launch
-  addressLine1: '[Clinic Street Address Pending Confirmation]',
-  addressLine2: '[City, State / Postal Code]',
+  addressLine1: 'Ground floor, New no 160, CMR Tower Old no 130, Gollavar Agraharam Rd,',
+  addressLine2: 'Old Washermanpet, Chennai, Tamil Nadu 600021',
   phoneDisplay: '+91 99404 42496',
   phoneHref: '+919940442496',
   secondaryPhoneDisplay: '+91 95662 25444',
@@ -15,12 +15,12 @@ export const CLINIC_INFO = {
   whatsappNumber: '919940442496',
   instagramHandle: '@aiskinclinic',
   instagramUrl: 'https://www.instagram.com/aiskinclinic?utm_source=qr&fqnt=dDBuZW15Y2RybXo0',
-  emailDisplay: '[concierge@aiskin-clinic.example]',
+  emailDisplay: 'aiskinclinic24@gmail.com',
   openingHours: [
     { days: 'Monday – Saturday', hours: '[Opening Hours Pending Confirmation]' },
     { days: 'Sunday', hours: '[By Prior Appointment / Pending Confirmation]' },
   ],
-  mapsQueryPlaceholder: '[AISkin Clinic Location Pending Confirmation]',
+  mapsQueryPlaceholder: 'AISkin Aesthetics & Anti-Aging, Ground floor, New no 160, CMR Tower Old no 130, Gollavar Agraharam Rd, Old Washermanpet, Chennai, Tamil Nadu 600021',
   // Set VITE_CONSULTATION_ENDPOINT in .env when backend integration is connected
   consultationEndpoint: import.meta.env.VITE_CONSULTATION_ENDPOINT || '',
 } as const

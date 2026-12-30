@@ -1,4 +1,4 @@
-﻿import { Link } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { ArrowUpRight, MapPin, Phone, Clock, Mail } from 'lucide-react'
 import { InstagramIcon } from '../ui/InstagramIcon'
 import { BrandLogo } from '../ui/BrandLogo'
@@ -108,13 +108,13 @@ export function Footer() {
                     href={`tel:${CLINIC_INFO.phoneHref}`}
                     className="block hover:text-[#F7C1C1] transition-colors"
                   >
-                    {CLINIC_INFO.phoneDisplay} <span className="text-[10px] opacity-60">(Main)</span>
+                    {CLINIC_INFO.phoneDisplay}
                   </a>
                   <a
                     href={`tel:${CLINIC_INFO.secondaryPhoneHref}`}
                     className="block hover:text-[#F7C1C1] transition-colors"
                   >
-                    {CLINIC_INFO.secondaryPhoneDisplay} <span className="text-[10px] opacity-60">(Secondary)</span>
+                    {CLINIC_INFO.secondaryPhoneDisplay}
                   </a>
                 </div>
               </li>

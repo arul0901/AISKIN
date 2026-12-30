@@ -1,8 +1,7 @@
-﻿import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import {
   AlertCircle,
-  ChevronDown,
   Clock,
   Info,
   Mail,
@@ -11,12 +10,33 @@ import {
   Phone,
   Send,
 } from 'lucide-react'
-import { AnimatePresence, motion } from 'framer-motion'
 import { SEOHead } from '../components/ui/SEOHead'
 import { InstagramIcon } from '../components/ui/InstagramIcon'
 import { MaskedHeading } from '../components/ui/MaskedHeading'
-import { CLINIC_INFO, CONTACT_FAQS } from '../data/clinicInfo'
+import { CLINIC_INFO } from '../data/clinicInfo'
 import { ALL_TREATMENTS } from '../data/treatments'
+
+declare global {
+  interface Window {
+    grecaptcha?: {
+      ready: (cb: () => void) => void
+      render: (
+        container: HTMLElement,
+        params: {
+          sitekey: string
+          callback?: (token: string) => void
+          'expired-callback'?: () => void
+          'error-callback'?: () => void
+        },
+      ) => number
+      reset: (widgetId?: number) => void
+    }
+  }
+}
+
+const RECAPTCHA_SITE_KEY =
+  import.meta.env.VITE_RECAPTCHA_SITE_KEY ||
+  '6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI'
 
 interface FormState {
   fullName: string
@@ -25,7 +45,7 @@ interface FormState {
   treatment: string
   preferredDate: string
   message: string
-  consent: boolean
+  recaptchaToken: string
 }
 
 type FormErrors = Partial<Record<keyof FormState, string>>
@@ -41,7 +61,7 @@ export default function ContactPage() {
     treatment: preselectedTreatment,
     preferredDate: '',
     message: '',
-    consent: false,
+    recaptchaToken: '',
   })
 
   const [errors, setErrors] = useState<FormErrors>({})
@@ -49,7 +69,56 @@ export default function ContactPage() {
     'idle' | 'submitting' | 'backend-unconfigured' | 'submitted' | 'error'
   >('idle')
   const [submitMessage, setSubmitMessage] = useState('')
-  const [openFaqId, setOpenFaqId] = useState<string | null>(CONTACT_FAQS[0].id)
+  const recaptchaRef = useRef<HTMLDivElement>(null)
+  const recaptchaWidgetId = useRef<number | null>(null)
+
+  useEffect(() => {
+    const renderWidget = () => {
+      if (
+        !recaptchaRef.current ||
+        recaptchaWidgetId.current !== null ||
+        !window.grecaptcha?.render
+      ) {
+        return
+      }
+      recaptchaWidgetId.current = window.grecaptcha.render(recaptchaRef.current, {
+        sitekey: RECAPTCHA_SITE_KEY,
+        callback: (token: string) => {
+          setForm((f) => ({ ...f, recaptchaToken: token }))
+          setErrors((prev) => ({ ...prev, recaptchaToken: undefined }))
+        },
+        'expired-callback': () => {
+          setForm((f) => ({ ...f, recaptchaToken: '' }))
+        },
+        'error-callback': () => {
+          setForm((f) => ({ ...f, recaptchaToken: '' }))
+        },
+      })
+    }
+
+    if (window.grecaptcha?.ready) {
+      window.grecaptcha.ready(renderWidget)
+      return
+    }
+
+    const existingScript = document.querySelector<HTMLScriptElement>(
+      'script[src*="google.com/recaptcha/api.js"]',
+    )
+    if (!existingScript) {
+      const script = document.createElement('script')
+      script.src = 'https://www.google.com/recaptcha/api.js?render=explicit'
+      script.async = true
+      script.defer = true
+      script.onload = () => {
+        window.grecaptcha?.ready(renderWidget)
+      }
+      document.head.appendChild(script)
+    } else {
+      const onLoad = () => window.grecaptcha?.ready(renderWidget)
+      existingScript.addEventListener('load', onLoad)
+      return () => existingScript.removeEventListener('load', onLoad)
+    }
+  }, [])
 
   const validate = (): FormErrors => {
     const next: FormErrors = {}
@@ -65,8 +134,8 @@ export default function ContactPage() {
     if (!form.treatment.trim()) {
       next.treatment = 'Please select or specify an area of interest.'
     }
-    if (!form.consent) {
-      next.consent = 'Please confirm consent for consultation contact.'
+    if (!form.recaptchaToken) {
+      next.recaptchaToken = 'Please complete the Google reCAPTCHA verification.'
     }
     return next
   }
@@ -117,32 +186,86 @@ export default function ContactPage() {
         canonicalPath="/contact"
       />
 
-      {/* Header Banner */}
-      <section className="bg-[#FCF5F2] pt-32 pb-12 md:pt-38 md:pb-16 border-b border-[#702D35]/12">
+      {/* Redesigned Split Editorial Contact Hero with Clinic Entrance Photo */}
+      <section className="bg-[#FCF5F2] pt-28 pb-8 sm:pt-32 sm:pb-10 border-b border-[#702D35]/12 overflow-x-clip">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-          <p className="text-[11px] uppercase tracking-[0.22em] text-[#702D35] mb-3">
-            Private Appointments
-          </p>
-          <MaskedHeading
-            as="h1"
-            immediate
-            lines={['Request a Consultation']}
-            className="text-4xl sm:text-6xl text-[#292123]"
-          />
-          <p className="mt-4 max-w-2xl text-sm sm:text-base text-[#292123]/75">
-            Share your aesthetic goals and preferred date. Every treatment plan begins
-            with a confidential, clinician-led assessment.
-          </p>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <div className="lg:col-span-7">
+              <div className="flex items-center gap-3 mb-3">
+                <span className="h-px w-7 bg-[#702D35]/60" />
+                <p className="text-[11px] uppercase tracking-[0.24em] text-[#702D35]">
+                  Private Appointments
+                </p>
+              </div>
+              <MaskedHeading
+                as="h1"
+                immediate
+                lines={['Request a Consultation']}
+                className="text-4xl sm:text-5xl lg:text-6xl text-[#292123]"
+              />
+              <p className="mt-4 max-w-xl text-sm sm:text-base leading-relaxed text-[#292123]/75">
+                Share your aesthetic goals and preferred date. Every treatment plan begins
+                with a confidential, clinician-led assessment.
+              </p>
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <a
+                  href={`tel:${CLINIC_INFO.phoneHref}`}
+                  className="inline-flex items-center gap-2 rounded-full bg-[#702D35] px-5 py-2.5 text-xs uppercase tracking-[0.14em] text-[#FCF5F2] hover:bg-[#451A23] transition-colors"
+                >
+                  <Phone className="h-3.5 w-3.5" />
+                  <span>{CLINIC_INFO.phoneDisplay}</span>
+                </a>
+                <a
+                  href={`https://wa.me/${CLINIC_INFO.whatsappNumber}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#702D35]/30 bg-white px-5 py-2.5 text-xs uppercase tracking-[0.14em] text-[#702D35] hover:bg-[#FAF0ED] transition-colors"
+                >
+                  <MessageCircle className="h-3.5 w-3.5" />
+                  <span>WhatsApp Clinic</span>
+                </a>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5">
+              <div className="relative">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-2.5 -right-2.5 sm:-top-3 sm:-right-3 h-2/3 w-2/3 rounded-2xl border-t border-r border-[#D4AF7A]/60"
+                />
+                <div className="relative aspect-[16/10] sm:aspect-[4/3] overflow-hidden rounded-2xl bg-[#451A23] shadow-md">
+                  <img
+                    src="/clinic/clinic-entrance.jpg"
+                    alt="AISkin Aesthetics & Anti-Aging clinic entrance in Old Washermanpet, Chennai"
+                    loading="eager"
+                    className="h-full w-full object-cover transition-transform duration-700 hover:scale-[1.03]"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#2A1217]/80 via-transparent to-transparent"
+                  />
+                  <div className="absolute bottom-3.5 left-4 right-4 text-[#FCF5F2]">
+                    <p className="text-[10px] uppercase tracking-[0.2em] text-[#F7C1C1]">
+                      Old Washermanpet, Chennai
+                    </p>
+                    <p className="font-[family-name:var(--font-display)] text-lg">
+                      CMR Tower · Ground Floor
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Main Split Layout: Left Clinic Info / Right Consultation Form */}
-      <section className="bg-[#FCF5F2] py-14 md:py-20">
+      {/* Main Split Layout: Left Clinic Info & Map / Right Consultation Form */}
+      <section className="bg-[#FCF5F2] pt-8 sm:pt-10 pb-14 sm:pb-16">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
-            {/* Left Side: Clinic Contact Information & Location */}
-            <div className="lg:col-span-5 space-y-8">
-              <div className="rounded-2xl border border-[#702D35]/15 bg-white p-7 space-y-6">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14 items-start">
+            {/* Left Side: Clinic Contact Information & Live Google Map */}
+            <div className="lg:col-span-5 space-y-6">
+              <div className="rounded-2xl border border-[#702D35]/15 border-t-2 border-t-[#702D35] bg-white p-6 sm:p-8 space-y-6 shadow-sm">
                 <h2 className="font-[family-name:var(--font-display)] text-3xl text-[#292123]">
                   Clinic Details
                 </h2>
@@ -168,15 +291,13 @@ export default function ContactPage() {
                         href={`tel:${CLINIC_INFO.phoneHref}`}
                         className="block text-xs text-[#702D35] hover:underline"
                       >
-                        {CLINIC_INFO.phoneDisplay}{' '}
-                        <span className="text-[#292123]/55">(Main)</span>
+                        {CLINIC_INFO.phoneDisplay}
                       </a>
                       <a
                         href={`tel:${CLINIC_INFO.secondaryPhoneHref}`}
                         className="block text-xs text-[#702D35] hover:underline"
                       >
-                        {CLINIC_INFO.secondaryPhoneDisplay}{' '}
-                        <span className="text-[#292123]/55">(Secondary)</span>
+                        {CLINIC_INFO.secondaryPhoneDisplay}
                       </a>
                     </div>
                   </div>
@@ -200,9 +321,12 @@ export default function ContactPage() {
                     <Mail className="h-4 w-4 text-[#702D35] shrink-0 mt-1" />
                     <div>
                       <p className="font-medium text-[#292123]">Email</p>
-                      <p className="text-xs text-[#292123]/70">
+                      <a
+                        href={`mailto:${CLINIC_INFO.emailDisplay}`}
+                        className="text-xs text-[#702D35] hover:underline"
+                      >
                         {CLINIC_INFO.emailDisplay}
-                      </p>
+                      </a>
                     </div>
                   </div>
 
@@ -222,56 +346,45 @@ export default function ContactPage() {
                   </div>
                 </div>
 
-                {/* Click-to-call & WhatsApp Consultation Actions */}
                 <div className="pt-4 border-t border-[#702D35]/12 flex flex-wrap gap-3">
-                  {CLINIC_INFO.phoneHref ? (
-                    <a
-                      href={`tel:${CLINIC_INFO.phoneHref}`}
-                      className="inline-flex items-center gap-2 rounded-full border border-[#702D35] px-5 py-2.5 text-xs uppercase tracking-[0.14em] text-[#702D35] hover:bg-[#702D35] hover:text-[#FCF5F2] transition-colors"
-                    >
-                      <Phone className="h-3.5 w-3.5" />
-                      <span>Call Clinic</span>
-                    </a>
-                  ) : (
-                    <span className="inline-flex items-center gap-2 rounded-full border border-[#702D35]/25 px-5 py-2.5 text-xs text-[#292123]/60">
-                      <Phone className="h-3.5 w-3.5" />
-                      <span>Direct Call Pending Number</span>
-                    </span>
-                  )}
-
-                  {CLINIC_INFO.whatsappNumber ? (
-                    <a
-                      href={`https://wa.me/${CLINIC_INFO.whatsappNumber}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-full bg-[#702D35] px-5 py-2.5 text-xs uppercase tracking-[0.14em] text-[#FCF5F2] hover:bg-[#451A23] transition-colors"
-                    >
-                      <MessageCircle className="h-3.5 w-3.5" />
-                      <span>WhatsApp Consultation</span>
-                    </a>
-                  ) : (
-                    <span className="inline-flex items-center gap-2 rounded-full bg-[#702D35]/10 px-5 py-2.5 text-xs text-[#702D35]">
-                      <MessageCircle className="h-3.5 w-3.5" />
-                      <span>WhatsApp Pending Clinic Number</span>
-                    </span>
-                  )}
+                  <a
+                    href={`tel:${CLINIC_INFO.phoneHref}`}
+                    className="inline-flex items-center gap-2 rounded-full border border-[#702D35] px-5 py-2.5 text-xs uppercase tracking-[0.14em] text-[#702D35] hover:bg-[#702D35] hover:text-[#FCF5F2] transition-colors"
+                  >
+                    <Phone className="h-3.5 w-3.5" />
+                    <span>Call Clinic</span>
+                  </a>
+                  <a
+                    href={`https://wa.me/${CLINIC_INFO.whatsappNumber}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full bg-[#702D35] px-5 py-2.5 text-xs uppercase tracking-[0.14em] text-[#FCF5F2] hover:bg-[#451A23] transition-colors"
+                  >
+                    <MessageCircle className="h-3.5 w-3.5" />
+                    <span>WhatsApp Consultation</span>
+                  </a>
                 </div>
               </div>
 
-              {/* Google Maps Location Placeholder */}
-              <div className="rounded-2xl border border-[#702D35]/15 bg-white p-6 space-y-3">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#702D35]">
-                  Google Maps Location
-                </p>
-                <div className="aspect-[16/10] w-full rounded-xl bg-[#FCF5F2] border border-dashed border-[#702D35]/30 flex flex-col items-center justify-center p-6 text-center">
-                  <MapPin className="h-6 w-6 text-[#702D35]/60 mb-2" />
-                  <p className="text-xs font-medium text-[#292123]">
-                    {CLINIC_INFO.mapsQueryPlaceholder}
+              {/* Live Google Maps Embed */}
+              <div className="rounded-2xl border border-[#702D35]/15 bg-white p-4 sm:p-5 space-y-3 shadow-sm">
+                <div className="flex items-center justify-between gap-2 px-1">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#702D35]">
+                    Clinic Map &amp; Directions
                   </p>
-                  <p className="mt-1 text-[11px] text-[#292123]/60">
-                    Interactive map embed will display here once verified clinic
-                    coordinates are provided.
-                  </p>
+                  <span className="text-[10px] uppercase tracking-[0.14em] text-[#292123]/55">
+                    Old Washermanpet
+                  </span>
+                </div>
+                <div className="overflow-hidden rounded-xl border border-[#702D35]/10 bg-[#FCF5F2]">
+                  <iframe
+                    title="AISKIN Aesthetic & Anti-Aging – Skin and Hair Clinic, Old Washermanpet"
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3885.6925553287806!2d80.2899247!3d13.1186528!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a526f8e98242153%3A0xc184a9e69103e74a!2sAISKIN%20Aesthetic%20%26%20Anti-Aging%20%E2%80%93%20Skin%20and%20Hair%20Clinic%2C%20Old%20Washermanpet!5e0!3m2!1sen!2sin!4v1798626828856!5m2!1sen!2sin"
+                    className="w-full h-[260px] sm:h-[300px] border-0"
+                    allowFullScreen
+                    loading="lazy"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                  />
                 </div>
               </div>
             </div>
@@ -281,7 +394,7 @@ export default function ContactPage() {
               <form
                 onSubmit={handleSubmit}
                 noValidate
-                className="rounded-2xl border border-[#702D35]/15 bg-white p-7 sm:p-10 space-y-6"
+                className="rounded-3xl border border-[#702D35]/15 border-t-2 border-t-[#702D35] bg-white p-6 sm:p-10 space-y-6 shadow-sm"
               >
                 <div>
                   <h2 className="font-[family-name:var(--font-display)] text-3xl text-[#292123]">
@@ -454,25 +567,11 @@ export default function ContactPage() {
                   />
                 </div>
 
-                <div>
-                  <label className="flex items-start gap-3 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={form.consent}
-                      onChange={(e) =>
-                        setForm((f) => ({ ...f, consent: e.target.checked }))
-                      }
-                      className="mt-1 h-4 w-4 rounded border-[#702D35]/40 accent-[#702D35]"
-                    />
-                    <span className="text-xs leading-relaxed text-[#292123]/75">
-                      I consent to AISkin contacting me regarding this consultation
-                      inquiry and understand that treatment suitability requires an
-                      in-person medical assessment. *
-                    </span>
-                  </label>
-                  {errors.consent && (
-                    <p className="mt-1.5 text-xs text-[#702D35]" role="alert">
-                      {errors.consent}
+                <div className="space-y-2">
+                  <div ref={recaptchaRef} className="overflow-x-auto" />
+                  {errors.recaptchaToken && (
+                    <p className="text-xs text-[#702D35]" role="alert">
+                      {errors.recaptchaToken}
                     </p>
                   )}
                 </div>
@@ -525,62 +624,6 @@ export default function ContactPage() {
         </div>
       </section>
 
-      {/* Frequently Asked Questions */}
-      <section className="bg-white py-16 md:py-24 border-t border-[#702D35]/10">
-        <div className="mx-auto max-w-4xl px-5 sm:px-8">
-          <div className="text-center mb-12">
-            <p className="text-[11px] uppercase tracking-[0.22em] text-[#702D35] mb-2">
-              Patient Guidance
-            </p>
-            <h2 className="font-[family-name:var(--font-display)] text-4xl text-[#292123]">
-              Frequently Asked Questions
-            </h2>
-          </div>
-
-          <div className="divide-y divide-[#702D35]/15 border-t border-b border-[#702D35]/15">
-            {CONTACT_FAQS.map((faq) => {
-              const isOpen = openFaqId === faq.id
-              return (
-                <div key={faq.id} className="py-5">
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaqId(isOpen ? null : faq.id)}
-                    aria-expanded={isOpen}
-                    className="flex w-full items-center justify-between gap-4 text-left cursor-pointer"
-                  >
-                    <span className="font-[family-name:var(--font-display)] text-2xl text-[#292123]">
-                      {faq.question}
-                    </span>
-                    <ChevronDown
-                      className={`h-4 w-4 shrink-0 text-[#702D35] transition-transform duration-300 ${
-                        isOpen ? 'rotate-180' : ''
-                      }`}
-                    />
-                  </button>
-                  <AnimatePresence>
-                    {isOpen && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.25 }}
-                        className="overflow-hidden"
-                      >
-                        <p className="pt-3 text-sm leading-relaxed text-[#292123]/75">
-                          {faq.answer}
-                        </p>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      </section>
     </>
   )
 }
-
-
-

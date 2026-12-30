@@ -1,4 +1,4 @@
-﻿import { SEOHead } from '../components/ui/SEOHead'
+import { SEOHead } from '../components/ui/SEOHead'
 import { HeroSection } from '../components/home/HeroSection'
 import { AboutPreviewSection } from '../components/home/AboutPreviewSection'
 import { SkincareStorySection } from '../components/home/SkincareStorySection'
@@ -8,7 +8,6 @@ import { FeaturedTreatmentsCarousel } from '../components/home/FeaturedTreatment
 import { BrandValuesSection } from '../components/home/BrandValuesSection'
 import { PatientJourneySection } from '../components/home/PatientJourneySection'
 import { WhyChooseSection } from '../components/home/WhyChooseSection'
-import { TestimonialsSection } from '../components/home/TestimonialsSection'
 import { InstagramGallerySection } from '../components/home/InstagramGallerySection'
 import { FinalCTASection } from '../components/home/FinalCTASection'
 
@@ -29,7 +28,6 @@ export default function HomePage() {
       <BrandValuesSection />
       <PatientJourneySection />
       <WhyChooseSection />
-      <TestimonialsSection />
       <InstagramGallerySection />
       <FinalCTASection />
     </>
