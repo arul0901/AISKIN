@@ -34,9 +34,11 @@ declare global {
   }
 }
 
+const rawRecaptchaKey = import.meta.env.VITE_RECAPTCHA_SITE_KEY?.trim()
 const RECAPTCHA_SITE_KEY =
-  import.meta.env.VITE_RECAPTCHA_SITE_KEY ||
-  '6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI'
+  rawRecaptchaKey && !rawRecaptchaKey.startsWith('your_')
+    ? rawRecaptchaKey
+    : '6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI'
 
 interface FormState {
   fullName: string
@@ -161,17 +163,33 @@ export default function ContactPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
       })
+      const data = (await res.json().catch(() => ({}))) as { error?: string; message?: string }
       if (!res.ok) {
-        throw new Error('Request failed')
+        throw new Error(data.error || 'Request failed')
       }
       setSubmitState('submitted')
       setSubmitMessage(
-        'Your consultation request has been received. Our clinic coordinator will follow up with you shortly.'
+        data.message ||
+          'Your consultation request has been received. A confirmation email has been sent to you and our clinic team.'
       )
-    } catch {
+      setForm({
+        fullName: '',
+        phone: '',
+        email: '',
+        treatment: preselectedTreatment,
+        preferredDate: '',
+        message: '',
+        recaptchaToken: '',
+      })
+      if (recaptchaWidgetId.current !== null) {
+        window.grecaptcha?.reset(recaptchaWidgetId.current)
+      }
+    } catch (err) {
       setSubmitState('error')
       setSubmitMessage(
-        'We could not transmit your request right now. Please try again or reach the clinic directly.'
+        err instanceof Error && err.message !== 'Request failed'
+          ? err.message
+          : 'We could not transmit your request right now. Please try again or reach the clinic directly.'
       )
     }
   }

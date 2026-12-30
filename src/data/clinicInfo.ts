@@ -22,7 +22,7 @@ export const CLINIC_INFO = {
   ],
   mapsQueryPlaceholder: 'AISkin Aesthetics & Anti-Aging, Ground floor, New no 160, CMR Tower Old no 130, Gollavar Agraharam Rd, Old Washermanpet, Chennai, Tamil Nadu 600021',
   // Set VITE_CONSULTATION_ENDPOINT in .env when backend integration is connected
-  consultationEndpoint: import.meta.env.VITE_CONSULTATION_ENDPOINT || '',
+  consultationEndpoint: import.meta.env.VITE_CONSULTATION_ENDPOINT || '/api/consultation',
 } as const
 
 export const BRAND_VALUES = [
