@@ -57,83 +57,7 @@ function getDbPool(): Pool | null {
   return dbPool
 }
 
-async function saveLeadToSqlite(lead: LeadRecord): Promise<void> {
-  const fs = await import('node:fs')
-  const path = await import('node:path')
-  const sqlite = (await import('node:sqlite' as string)) as {
-    DatabaseSync: new (filePath: string) => {
-      exec: (sql: string) => void
-      prepare: (sql: string) => {
-        run: (...params: unknown[]) => unknown
-        all: (...params: unknown[]) => unknown[]
-      }
-      close: () => void
-    }
-  }
-
-  const dbPath = path.resolve(process.env.SQLITE_PATH || './data/dev-leads.sqlite')
-  fs.mkdirSync(path.dirname(dbPath), { recursive: true })
-
-  const db = new sqlite.DatabaseSync(dbPath)
-  try {
-    db.exec(`
-      CREATE TABLE IF NOT EXISTS consultation_leads (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        full_name TEXT NOT NULL,
-        phone TEXT NOT NULL,
-        email TEXT NOT NULL,
-        treatment TEXT NOT NULL,
-        preferred_date TEXT,
-        message TEXT,
-        created_at TEXT NOT NULL DEFAULT (datetime('now'))
-      )
-    `)
-
-    db.prepare(
-      `INSERT INTO consultation_leads (full_name, phone, email, treatment, preferred_date, message)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-    ).run(
-      lead.fullName,
-      lead.phone,
-      lead.email,
-      lead.treatment,
-      lead.preferredDate || null,
-      lead.message || null,
-    )
-  } finally {
-    db.close()
-  }
-}
-
-async function readLeadsFromSqlite(): Promise<unknown[]> {
-  const fs = await import('node:fs')
-  const path = await import('node:path')
-  const dbPath = path.resolve(process.env.SQLITE_PATH || './data/dev-leads.sqlite')
-  if (!fs.existsSync(dbPath)) return []
-
-  const sqlite = (await import('node:sqlite' as string)) as {
-    DatabaseSync: new (filePath: string) => {
-      prepare: (sql: string) => { all: () => unknown[] }
-      close: () => void
-    }
-  }
-
-  const db = new sqlite.DatabaseSync(dbPath)
-  try {
-    return db
-      .prepare(
-        `SELECT id, full_name, phone, email, treatment, preferred_date, message, created_at
-         FROM consultation_leads
-         ORDER BY id DESC
-         LIMIT 50`,
-      )
-      .all()
-  } finally {
-    db.close()
-  }
-}
-
-async function saveLeadToPostgres(lead: LeadRecord): Promise<void> {
+async function saveLeadToDatabase(lead: LeadRecord): Promise<void> {
   const pool = getDbPool()
   if (!pool) return
 
@@ -164,20 +88,8 @@ async function saveLeadToPostgres(lead: LeadRecord): Promise<void> {
   )
 }
 
-async function saveLeadToDatabase(lead: LeadRecord): Promise<string> {
-  if (process.env.DB_CLIENT === 'sqlite') {
-    await saveLeadToSqlite(lead)
-    return 'sqlite'
-  }
-  if (process.env.DATABASE_URL || (process.env.DB_HOST && process.env.DB_NAME)) {
-    await saveLeadToPostgres(lead)
-    return 'postgres'
-  }
-  return 'none'
-}
-
 function jsonResponse(body: Record<string, unknown>, status = 200): Response {
-  return new Response(JSON.stringify(body, null, 2), {
+  return new Response(JSON.stringify(body), {
     status,
     headers: { 'Content-Type': 'application/json' },
   })
@@ -212,61 +124,23 @@ async function verifyRecaptcha(token: string, secret: string): Promise<boolean> 
   return Boolean(data.success)
 }
 
-function isConfiguredValue(val?: string): val is string {
-  const trimmed = val?.trim()
-  return Boolean(trimmed && !trimmed.startsWith('your_'))
-}
-
 function createMailTransporter() {
-  const isGmailDev =
-    process.env.EMAIL_MODE === 'gmail' || !isConfiguredValue(process.env.SMTP_HOST)
-
-  if (isGmailDev) {
-    const user = process.env.GMAIL_USER || process.env.SMTP_USER
-    const pass = process.env.GMAIL_APP_PASSWORD || process.env.SMTP_PASS
-    if (!isConfiguredValue(user) || !isConfiguredValue(pass)) return null
-
-    return nodemailer.createTransport({
-      service: 'gmail',
-      auth: { user: user.trim(), pass: pass.replace(/\s+/g, '') },
-    })
-  }
-
-  const host = process.env.SMTP_HOST
+  const host = process.env.SMTP_HOST?.trim()
   const port = Number(process.env.SMTP_PORT || 465)
   const secure =
     process.env.SMTP_SECURE !== undefined
       ? process.env.SMTP_SECURE === 'true'
       : port === 465
-  const user = process.env.SMTP_USER
-  const pass = process.env.SMTP_PASS
+  const user = process.env.SMTP_USER?.trim()
+  const pass = process.env.SMTP_PASS?.trim()
 
-  if (!isConfiguredValue(host) || !isConfiguredValue(user) || !isConfiguredValue(pass)) {
-    return null
-  }
+  if (!host || !user || !pass) return null
 
   return nodemailer.createTransport({
-    host: host.trim(),
+    host,
     port,
     secure,
-    auth: { user: user.trim(), pass: pass.replace(/\s+/g, '') },
-  })
-}
-
-export async function GET(): Promise<Response> {
-  if (process.env.DB_CLIENT !== 'sqlite') {
-    return jsonResponse(
-      { error: 'Lead inspection endpoint is only enabled in local SQLite dev mode (DB_CLIENT=sqlite).' },
-      403,
-    )
-  }
-
-  const leads = await readLeadsFromSqlite()
-  return jsonResponse({
-    storage: 'sqlite',
-    path: process.env.SQLITE_PATH || './data/dev-leads.sqlite',
-    count: leads.length,
-    leads,
+    auth: { user, pass },
   })
 }
 
@@ -303,16 +177,22 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   const recaptchaSecret = process.env.RECAPTCHA_SECRET_KEY?.trim()
-  if (recaptchaSecret && !recaptchaSecret.startsWith('your_')) {
-    const captchaOk = await verifyRecaptcha(recaptchaToken, recaptchaSecret)
-    if (!captchaOk) {
-      return jsonResponse({ error: 'reCAPTCHA verification failed. Please try again.' }, 400)
-    }
+  if (!recaptchaSecret) {
+    return jsonResponse({ error: 'reCAPTCHA service is not configured.' }, 500)
   }
 
-  let dbStorage = 'none'
+  const captchaOk = await verifyRecaptcha(recaptchaToken, recaptchaSecret)
+  if (!captchaOk) {
+    return jsonResponse({ error: 'reCAPTCHA verification failed. Please try again.' }, 400)
+  }
+
+  const transporter = createMailTransporter()
+  if (!transporter) {
+    return jsonResponse({ error: 'SMTP mail service is not configured.' }, 500)
+  }
+
   try {
-    dbStorage = await saveLeadToDatabase({
+    await saveLeadToDatabase({
       fullName,
       phone,
       email,
@@ -323,38 +203,18 @@ export async function POST(request: Request): Promise<Response> {
   } catch (err) {
     console.error('Database insert failed:', err)
     return jsonResponse(
-      { error: 'Unable to record consultation request in database.' },
-      500,
-    )
-  }
-
-  const transporter = createMailTransporter()
-  if (!transporter) {
-    if (dbStorage === 'sqlite') {
-      return jsonResponse({
-        ok: true,
-        storage: 'sqlite',
-        emailSent: false,
-        message:
-          'Saved to local SQLite DB (email skipped until GMAIL_USER & GMAIL_APP_PASSWORD are set in .env.local).',
-      })
-    }
-    return jsonResponse(
-      {
-        error:
-          'SMTP mail is not configured yet (set GMAIL_USER/GMAIL_APP_PASSWORD for dev or SMTP_HOST/SMTP_PORT/SMTP_USER/SMTP_PASS for production).',
-      },
+      { error: 'Unable to record consultation request right now.' },
       500,
     )
   }
 
   const senderEmail =
-    process.env.SMTP_FROM_EMAIL ||
-    process.env.GMAIL_USER ||
-    process.env.SMTP_USER ||
+    process.env.SMTP_FROM_EMAIL?.trim() ||
+    process.env.SMTP_USER?.trim() ||
     'aiskinclinic24@gmail.com'
   const fromAddress = `AISkin Clinic <${senderEmail}>`
-  const clinicEmail = process.env.CLINIC_NOTIFY_EMAIL || 'aiskinclinic24@gmail.com'
+  const clinicEmail =
+    process.env.CLINIC_NOTIFY_EMAIL?.trim() || 'aiskinclinic24@gmail.com'
   const ccEmails = parseCcEmails(process.env.CLINIC_CC_EMAILS)
 
   const safeName = escapeHtml(fullName)
@@ -393,10 +253,8 @@ export async function POST(request: Request): Promise<Response> {
     })
   } catch (err) {
     console.error('Clinic notification email failed:', err)
-    const detail =
-      process.env.DB_CLIENT === 'sqlite' && err instanceof Error ? ` (${err.message})` : ''
     return jsonResponse(
-      { error: `Unable to send clinic notification email right now.${detail}` },
+      { error: 'Unable to send clinic notification email right now.' },
       502,
     )
   }
@@ -433,7 +291,6 @@ export async function POST(request: Request): Promise<Response> {
 
   return jsonResponse({
     ok: true,
-    storage: dbStorage,
     leadConfirmationSent,
     message: leadConfirmationSent
       ? 'Your consultation request and confirmation email have been sent.'

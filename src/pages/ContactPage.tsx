@@ -75,6 +75,7 @@ export default function ContactPage() {
   const recaptchaWidgetId = useRef<number | null>(null)
 
   useEffect(() => {
+    if (!RECAPTCHA_SITE_KEY) return
     const renderWidget = () => {
       if (
         !recaptchaRef.current ||
