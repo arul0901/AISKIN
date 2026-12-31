@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Quote, Star } from 'lucide-react'
 import { MaskedHeading } from '../ui/MaskedHeading'
@@ -12,10 +12,16 @@ interface DisplayTestimonial extends TestimonialItem {
   rating?: number
 }
 
+function getInitials(name: string) {
+  const parts = name.trim().split(/\s+/)
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+}
+
 const BASE_TESTIMONIALS: DisplayTestimonial[] = [
-  ...CLINIC_TESTIMONIALS.map((item, idx) => ({
+  ...CLINIC_TESTIMONIALS.map((item) => ({
     ...item,
-    initials: idx === 0 ? 'VP' : 'CE',
+    initials: getInitials(item.patientInitials),
   })),
   ...(CLINIC_TESTIMONIALS.length < 3
     ? [
@@ -45,7 +51,6 @@ function AsymmetricCardShape({
   slant?: 'left-down' | 'right-down'
   className?: string
 }) {
-  // Path with 26px rounded corners and an asymmetric slanted bottom edge
   const d =
     slant === 'right-down'
       ? 'M 28 0 L 332 0 Q 360 0 360 28 L 360 292 Q 360 320 332 324 L 28 358 Q 0 360 0 332 L 0 28 Q 0 0 28 0 Z'
@@ -326,7 +331,7 @@ export function TestimonialsSection() {
           </div>
         </div>
 
-        {/* Mobile Single-Card Swipeable Carousel with Neighbor Preview */}
+        {/* Mobile Single-Card Swipeable Carousel */}
         <div
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
@@ -412,4 +417,3 @@ export function TestimonialsSection() {
     </section>
   )
 }
-

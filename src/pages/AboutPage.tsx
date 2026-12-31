@@ -1,17 +1,21 @@
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
+  ArrowUpRight,
   Check,
   Compass,
   Eye,
   HeartHandshake,
   ShieldCheck,
   Sparkles,
+  CalendarCheck,
+  ClipboardCheck,
+  MessageCircle,
+  Stethoscope,
+  Sun,
 } from 'lucide-react'
-import { TestimonialsSection } from '../components/home/TestimonialsSection'
 import { SEOHead } from '../components/ui/SEOHead'
 import { MagneticButton } from '../components/ui/MagneticButton'
-import { MEDICAL_TEAM_PROFILES } from '../data/clinicInfo'
 
 export default function AboutPage() {
 
@@ -503,113 +507,275 @@ export default function AboutPage() {
       </section>
 
 
-      {/* Redesigned Clinical Team Section (Desktop Editorial + Mobile Swipeable Specialists) */}
-      <section className="bg-white pt-10 sm:pt-12 md:pt-14 pb-10 sm:pb-12 border-t border-[#702D35]/10 overflow-x-clip">
+      {/* Clinical Standards & Sanctuary Care */}
+      <section className="bg-[#FCF5F2] py-16 sm:py-20 md:py-24 border-t border-[#702D35]/10 overflow-x-clip">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 sm:mb-12">
-            <div className="max-w-xl">
+          {/* Top Editorial Header Row */}
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-10 md:mb-14">
+            <div className="max-w-2xl">
               <div className="flex items-center gap-3 mb-3">
                 <span className="h-px w-7 bg-[#702D35]/60" />
                 <p className="text-[11px] uppercase tracking-[0.24em] text-[#702D35]">
-                  Clinical Team
+                  Clinical Standards
                 </p>
               </div>
-              <h2 className="font-[family-name:var(--font-display)] text-[clamp(2rem,3.8vw,3.3rem)] leading-[1.06] text-[#292123]">
-                Multidisciplinary <span className="italic text-[#702D35]">Aesthetic Care</span>
+              <h2 className="font-[family-name:var(--font-display)] text-[clamp(2.1rem,3.8vw,3.3rem)] leading-[1.06] text-[#292123]">
+                Thoughtful Protocols,{' '}
+                <span className="font-[family-name:var(--font-editorial)] italic font-normal text-[#702D35]">
+                  Personalised to You
+                </span>
               </h2>
             </div>
-            <p className="text-xs sm:text-sm text-[#5C494E] max-w-sm leading-relaxed">
-              Individual practitioner names and medical registration numbers are
-              displayed only once verified by the clinic.
+
+            <p className="text-sm sm:text-base leading-relaxed text-[#5C494E] font-light max-w-md">
+              Every skin, hair, and aesthetic appointment at AISKIN follows a calm,
+              evidence-informed standard—prioritising safety, transparency, and
+              comfort at every step.
             </p>
           </div>
 
-          {/* Redesigned Featured Lead Clinician Card */}
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#451A23] via-[#451A23] to-[#2A1217] text-[#FCF5F2] shadow-xl">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#F7C1C1]/10 blur-3xl"
-            />
-            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 items-stretch">
-              <div className="lg:col-span-5 relative aspect-[3/3.4] sm:aspect-[4/4.2] lg:aspect-auto lg:min-h-[450px] bg-[#2A1217] overflow-hidden">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            {/* Left: Layered Architectural Suite Frame */}
+            <div className="lg:col-span-5 relative mx-auto w-full max-w-md lg:max-w-none">
+              <div
+                aria-hidden="true"
+                className="absolute -top-4 -left-4 h-[88%] w-[88%] rounded-3xl bg-[#F7C1C1]/40"
+              />
+
+              <div className="relative z-10 overflow-hidden rounded-3xl border border-[#702D35]/15 bg-[#451A23] aspect-[4/4.2] shadow-[0_24px_50px_-20px_rgba(69,26,35,0.28)]">
                 <img
-                  src="/clinic/doctor.jpeg"
-                  alt="AISkin Lead Aesthetic Physician"
+                  src="/clinic/consultation-suite.jpg"
+                  alt="AISkin private consultation suite"
                   loading="lazy"
-                  className="h-full w-full object-cover object-top transition-transform duration-700 hover:scale-[1.03]"
+                  className="h-full w-full object-cover transition-transform duration-700 hover:scale-[1.04]"
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#2A1217]/85 via-[#2A1217]/15 to-transparent lg:bg-gradient-to-r lg:from-transparent lg:via-transparent lg:to-[#451A23]/45"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#2A1217]/80 via-[#2A1217]/15 to-transparent"
                 />
-                <div className="absolute top-4 left-4 sm:top-5 sm:left-6 rounded-full bg-[#2A1217]/85 backdrop-blur-md border border-[#F7C1C1]/25 px-3.5 py-1.5 text-[10px] uppercase tracking-[0.2em] text-[#F7C1C1]">
-                  01 · Clinical Lead
+                <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between gap-3">
+                  <div>
+                    <p className="text-[10px] uppercase tracking-[0.22em] text-[#F7C1C1]">
+                      Private Consultation Suite
+                    </p>
+                    <p className="font-[family-name:var(--font-display)] text-lg text-[#FCF5F2]">
+                      Old Washermanpet, Chennai
+                    </p>
+                  </div>
                 </div>
               </div>
 
-              <div className="lg:col-span-7 p-6 sm:p-10 lg:p-12 flex flex-col justify-between space-y-6">
-                <div className="space-y-4">
-                  <div className="flex items-center gap-3">
-                    <span className="h-px w-6 bg-[#F7C1C1]/60" />
-                    <span className="text-[10px] uppercase tracking-[0.22em] text-[#F7C1C1]">
-                      {MEDICAL_TEAM_PROFILES[0].role}
-                    </span>
-                  </div>
-                  <h3 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl lg:text-[2.6rem] text-[#FCF5F2] leading-tight">
-                    {MEDICAL_TEAM_PROFILES[0].name}
-                  </h3>
-                  <p className="inline-block rounded-lg bg-[#2A1217]/75 border border-[#F7C1C1]/20 px-3.5 py-2 text-xs text-[#F7C1C1]/90 italic">
-                    {MEDICAL_TEAM_PROFILES[0].credentials}
+              {/* Floating Protocol Badge */}
+              <div className="relative sm:absolute sm:-bottom-5 sm:right-5 z-20 mt-4 sm:mt-0 inline-flex items-center gap-3 rounded-2xl border border-[#702D35]/15 bg-white px-5 py-3.5 shadow-[0_14px_30px_-10px_rgba(69,26,35,0.16)]">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#702D35] text-[#FCF5F2]">
+                  <Stethoscope className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="font-[family-name:var(--font-display)] text-base leading-none text-[#292123]">
+                    1 : 1 Clinical Evaluation
                   </p>
-                  <p className="text-sm sm:text-base leading-relaxed text-[#FCF5F2]/82 font-light max-w-2xl">
-                    {MEDICAL_TEAM_PROFILES[0].bio}
+                  <p className="mt-1 text-[10px] uppercase tracking-[0.16em] text-[#702D35]/80">
+                    Unhurried &amp; Discreet
                   </p>
-                </div>
-
-                <div className="grid grid-cols-3 gap-2.5 sm:gap-4 border-y border-[#F7C1C1]/15 py-4">
-                  <div>
-                    <p className="font-[family-name:var(--font-display)] text-xl sm:text-2xl text-[#F7C1C1]">7+ Yrs</p>
-                    <p className="text-[10px] sm:text-xs text-[#FCF5F2]/70">Clinical Experience</p>
-                  </div>
-                  <div>
-                    <p className="font-[family-name:var(--font-display)] text-xl sm:text-2xl text-[#F7C1C1]">1 : 1</p>
-                    <p className="text-[10px] sm:text-xs text-[#FCF5F2]/70">Direct Evaluation</p>
-                  </div>
-                  <div>
-                    <p className="font-[family-name:var(--font-display)] text-xl sm:text-2xl text-[#F7C1C1]">Ethical</p>
-                    <p className="text-[10px] sm:text-xs text-[#FCF5F2]/70">Evidence-Informed</p>
-                  </div>
-                </div>
-
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="flex flex-wrap gap-2">
-                    {MEDICAL_TEAM_PROFILES[0].focusAreas.map((area) => (
-                      <span
-                        key={area}
-                        className="rounded-full bg-[#702D35]/60 border border-[#F7C1C1]/20 px-3.5 py-1 text-xs text-[#FCF5F2]"
-                      >
-                        {area}
-                      </span>
-                    ))}
-                  </div>
-                  <Link
-                    to="/contact"
-                    className="inline-flex items-center gap-1.5 shrink-0 text-xs font-medium uppercase tracking-[0.16em] text-[#F7C1C1] hover:text-[#FCF5F2] border-b border-[#F7C1C1]/45 pb-0.5 w-fit"
-                  >
-                    <span>Consult Team</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
                 </div>
               </div>
             </div>
-          </div>
 
+            {/* Right: Staggered Contrast 2x2 Protocol Cards */}
+            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 lg:pb-6">
+              {/* 01 — Deep Burgundy Feature Card */}
+              <article className="group relative overflow-hidden rounded-3xl bg-[#451A23] p-6 sm:p-7 text-[#FCF5F2] shadow-[0_18px_40px_-18px_rgba(69,26,35,0.38)] transition-all duration-300 hover:-translate-y-1">
+                <Stethoscope
+                  aria-hidden="true"
+                  strokeWidth={0.75}
+                  className="pointer-events-none absolute -bottom-6 -right-6 h-32 w-32 text-[#F7C1C1]/[0.07] transition-transform duration-700 group-hover:scale-110"
+                />
+                <div className="relative z-10 flex items-center justify-between mb-5">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[#F7C1C1]/35 bg-[#702D35]/60 text-[#F7C1C1]">
+                    <Stethoscope className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                  </span>
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#F7C1C1]/80">
+                    01
+                  </span>
+                </div>
+                <h3 className="relative z-10 font-[family-name:var(--font-display)] text-xl sm:text-2xl text-[#FCF5F2] leading-snug">
+                  In-Person Assessment First
+                </h3>
+                <p className="relative z-10 mt-2.5 text-xs sm:text-sm leading-relaxed text-[#FCF5F2]/80 font-light">
+                  Every recommendation begins with a direct 1:1 clinical evaluation of
+                  your skin, hair, and medical history.
+                </p>
+              </article>
+
+              {/* 02 — Crisp White Card (Staggered) */}
+              <article className="group relative rounded-3xl border border-[#702D35]/15 bg-white p-6 sm:p-7 text-[#292123] shadow-sm transition-all duration-300 sm:translate-y-4 hover:-translate-y-1 sm:hover:translate-y-3 hover:border-[#702D35]/40">
+                <div className="flex items-center justify-between mb-5">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[#702D35]/20 bg-[#FCF5F2] text-[#702D35] transition-colors group-hover:bg-[#702D35] group-hover:text-[#FCF5F2]">
+                    <Compass className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                  </span>
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#702D35]/75">
+                    02
+                  </span>
+                </div>
+                <h3 className="font-[family-name:var(--font-display)] text-xl sm:text-2xl text-[#292123] leading-snug">
+                  Conservative Planning
+                </h3>
+                <p className="mt-2.5 text-xs sm:text-sm leading-relaxed text-[#5C494E]">
+                  Clear discussion of realistic outcomes, alternatives, and potential risks
+                  without pressure or over-treatment.
+                </p>
+              </article>
+
+              {/* 03 — Soft White Card */}
+              <article className="group relative rounded-3xl border border-[#702D35]/15 bg-white p-6 sm:p-7 text-[#292123] shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#702D35]/40">
+                <div className="flex items-center justify-between mb-5">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[#702D35]/20 bg-[#FCF5F2] text-[#702D35] transition-colors group-hover:bg-[#702D35] group-hover:text-[#FCF5F2]">
+                    <ShieldCheck className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                  </span>
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#702D35]/75">
+                    03
+                  </span>
+                </div>
+                <h3 className="font-[family-name:var(--font-display)] text-xl sm:text-2xl text-[#292123] leading-snug">
+                  Clinical Hygiene &amp; Comfort
+                </h3>
+                <p className="mt-2.5 text-xs sm:text-sm leading-relaxed text-[#5C494E]">
+                  Thoughtfully maintained, private treatment spaces designed for an
+                  unhurried and reassuring visit.
+                </p>
+              </article>
+
+              {/* 04 — Soft Blush Accent Card (Staggered) */}
+              <article className="group relative rounded-3xl border border-[#702D35]/15 bg-[#F7C1C1]/40 p-6 sm:p-7 text-[#292123] transition-all duration-300 sm:translate-y-4 hover:-translate-y-1 sm:hover:translate-y-3 hover:border-[#702D35]/40 hover:bg-[#F7C1C1]/55 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between mb-5">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[#702D35]/25 bg-white text-[#702D35] transition-colors group-hover:bg-[#702D35] group-hover:text-[#FCF5F2]">
+                      <HeartHandshake className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                    </span>
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#702D35]/80">
+                      04
+                    </span>
+                  </div>
+                  <h3 className="font-[family-name:var(--font-display)] text-xl sm:text-2xl text-[#702D35] leading-snug">
+                    Structured Follow-Up
+                  </h3>
+                  <p className="mt-2.5 text-xs sm:text-sm leading-relaxed text-[#292123]/80">
+                    Written post-procedure aftercare instructions and attentive review as
+                    your skin or hair responds.
+                  </p>
+                </div>
+
+                <Link
+                  to="/contact"
+                  className="mt-5 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#702D35] hover:text-[#451A23] border-b border-[#702D35]/35 pb-0.5 w-fit"
+                >
+                  <span>Book Consultation</span>
+                  <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </Link>
+              </article>
+            </div>
+          </div>
         </div>
       </section>
+      {/* Post-Treatment Care & Actions */}
+      <section className="bg-white py-16 sm:py-20 md:py-24 border-t border-[#702D35]/10 overflow-x-clip">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+          {/* Header */}
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-10 md:mb-12">
+            <div className="max-w-2xl">
+              <div className="flex items-center gap-3 mb-3">
+                <span className="h-px w-7 bg-[#702D35]/60" />
+                <p className="text-[11px] uppercase tracking-[0.24em] text-[#702D35]">
+                  Aftercare &amp; Follow-Up
+                </p>
+              </div>
+              <h2 className="font-[family-name:var(--font-display)] text-[clamp(2rem,3.6vw,3.2rem)] leading-[1.08] text-[#292123]">
+                Post-Treatment Care &amp;{' '}
+                <span className="font-[family-name:var(--font-editorial)] italic font-normal text-[#702D35]">
+                  Ongoing Support
+                </span>
+              </h2>
+            </div>
 
-      {/* Patient Testimonials */}
-      <TestimonialsSection />
+            <p className="text-sm sm:text-base leading-relaxed text-[#5C494E] font-light max-w-md">
+              Aesthetic care extends beyond your appointment. Every procedure includes
+              clear post-treatment steps so your skin and hair recover comfortably.
+            </p>
+          </div>
 
+          {/* 4 Post-Treatment Action Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            {[
+              {
+                code: '01',
+                icon: ClipboardCheck,
+                title: 'Follow Written Aftercare',
+                description:
+                  'Use only the gentle cleansers, soothing products, and medications outlined in your individual post-procedure plan.',
+              },
+              {
+                code: '02',
+                icon: Sun,
+                title: 'Protect & Rest Skin',
+                description:
+                  'Prioritise daily sun protection and avoid introducing strong actives or additional cosmetic procedures without guidance.',
+              },
+              {
+                code: '03',
+                icon: CalendarCheck,
+                title: 'Attend Scheduled Reviews',
+                description:
+                  'Complete recommended follow-up visits so your clinician can assess healing, response, and next care steps.',
+              },
+              {
+                code: '04',
+                icon: MessageCircle,
+                title: 'Reach Out Promptly',
+                description:
+                  'Contact our clinical team if you have recovery questions or notice unexpected redness, swelling, or irritation.',
+              },
+            ].map((item) => {
+              const Icon = item.icon
+              return (
+                <article
+                  key={item.code}
+                  className="group rounded-3xl border border-[#702D35]/12 bg-[#FCF5F2] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#702D35]/35 hover:bg-white hover:shadow-sm"
+                >
+                  <div className="flex items-center justify-between mb-5">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[#702D35]/20 bg-white text-[#702D35] transition-colors group-hover:bg-[#702D35] group-hover:text-[#FCF5F2]">
+                      <Icon className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
+                    </span>
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#702D35]/75">
+                      {item.code}
+                    </span>
+                  </div>
+                  <h3 className="font-[family-name:var(--font-display)] text-xl text-[#292123] leading-snug">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2.5 text-xs sm:text-sm leading-relaxed text-[#5C494E] font-light">
+                    {item.description}
+                  </p>
+                </article>
+              )
+            })}
+          </div>
+
+          {/* Bottom Clinical Guidance Strip */}
+          <div className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-[#702D35]/15 bg-[#451A23] px-6 py-5 text-[#FCF5F2]">
+            <p className="text-xs sm:text-sm leading-relaxed text-[#FCF5F2]/85 font-light max-w-2xl">
+              Have a question after a treatment or planning follow-up care around travel?
+              Our clinic team is available to guide you on appropriate next steps.
+            </p>
+            <Link
+              to="/contact"
+              className="group inline-flex items-center gap-2 shrink-0 rounded-full bg-[#FCF5F2] px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#451A23] transition-colors hover:bg-[#F7C1C1] w-fit"
+            >
+              <span>Contact Clinic</span>
+              <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </Link>
+          </div>
+        </div>
+      </section>
       {/* Consultation CTA */}
       {/* Enhanced Consultation CTA */}
       <section className="relative overflow-hidden bg-gradient-to-br from-[#451A23] via-[#702D35] to-[#541F29] text-[#FCF5F2] py-20 sm:py-28 text-center">
