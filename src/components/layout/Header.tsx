@@ -1,12 +1,27 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Menu, X, ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight, ChevronDown, Menu, X } from 'lucide-react'
 import { BrandLogo } from '../ui/BrandLogo'
+
+export const SERVICE_NAV_ITEMS = [
+  {
+    label: 'Glutathione Skin Whitening',
+    to: '/services/glutathione-iv-old-washermanpet',
+  },
+  {
+    label: 'Weight / Fat Loss Centres',
+    to: '/services/weight-fat-loss-old-washermanpet',
+  },
+  {
+    label: 'Double Chin Treatment',
+    to: '/services/double-chin-treatment-old-washermanpet',
+  },
+] as const
 
 const NAV_LINKS = [
   { label: 'Home', to: '/' },
-  { label: 'Services', to: '/services' },
+  { label: 'Services', to: '/services', hasDropdown: true },
   { label: 'About Us', to: '/about' },
   { label: 'Contact Us', to: '/contact' },
 ] as const
@@ -15,8 +30,12 @@ export function Header() {
   const { pathname } = useLocation()
   const [scrolled, setScrolled] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [servicesOpen, setServicesOpen] = useState(false)
+  const [mobileServicesOpen, setMobileServicesOpen] = useState(false)
+  const dropdownRef = useRef<HTMLDivElement>(null)
 
-  const hasDarkHero = pathname === '/' || pathname === '/services' || pathname === '/about'
+  const hasDarkHero =
+    pathname === '/' || pathname.startsWith('/services') || pathname === '/about'
 
   useEffect(() => {
     const onScroll = () => {
@@ -27,10 +46,30 @@ export function Header() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  // Close mobile menu on route change
+  // Close menus on route change
   useEffect(() => {
     setMobileMenuOpen(false)
+    setServicesOpen(false)
+    setMobileServicesOpen(false)
   }, [pathname])
+
+  // Close desktop dropdown on outside click or Escape
+  useEffect(() => {
+    const onClickOutside = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setServicesOpen(false)
+      }
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setServicesOpen(false)
+    }
+    document.addEventListener('mousedown', onClickOutside)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', onClickOutside)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [])
 
   // Prevent body scroll when mobile menu is open
   useEffect(() => {
@@ -69,10 +108,79 @@ export function Header() {
             className="hidden lg:flex items-center gap-10"
           >
             {NAV_LINKS.map((item) => {
-              const isActive = pathname === item.to
+              const isServices = 'hasDropdown' in item && item.hasDropdown
+              const isActive = isServices
+                ? pathname.startsWith('/services')
+                : pathname === item.to
               const textColor = isDarkBar
                 ? 'text-[#FCF5F2]/90 hover:text-[#F7C1C1]'
                 : 'text-[#292123]/85 hover:text-[#702D35]'
+
+              if (isServices) {
+                return (
+                  <div
+                    key={item.to}
+                    ref={dropdownRef}
+                    className="relative"
+                    onMouseEnter={() => setServicesOpen(true)}
+                    onMouseLeave={() => setServicesOpen(false)}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setServicesOpen((prev) => !prev)}
+                      aria-expanded={servicesOpen}
+                      aria-haspopup="menu"
+                      data-active={isActive}
+                      className={`rose-underline inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-medium tracking-[0.16em] uppercase transition-colors cursor-pointer ${textColor}`}
+                    >
+                      <span>{item.label}</span>
+                      <ChevronDown
+                        className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                          servicesOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+
+                    <AnimatePresence>
+                      {servicesOpen && (
+                        <motion.div
+                          role="menu"
+                          initial={{ opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: 8 }}
+                          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                          className="absolute left-0 top-full pt-3 w-72 z-50"
+                        >
+                          <div className="rounded-2xl border border-[#702D35]/15 bg-[#FCF5F2] p-2 shadow-[0_22px_45px_-15px_rgba(69,26,35,0.28)] max-h-[68vh] overflow-y-auto">
+                            <p className="px-3 pt-1.5 pb-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#702D35]/75 border-b border-[#702D35]/10 mb-1">
+                              Service Pages
+                            </p>
+                            {SERVICE_NAV_ITEMS.map((service) => {
+                              const isCurrent = pathname === service.to
+                              return (
+                                <Link
+                                  key={service.to}
+                                  to={service.to}
+                                  role="menuitem"
+                                  onClick={() => setServicesOpen(false)}
+                                  className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-xs transition-colors ${
+                                    isCurrent
+                                      ? 'bg-[#702D35] text-[#FCF5F2] font-medium'
+                                      : 'text-[#292123] hover:bg-[#FAF0ED] hover:text-[#702D35]'
+                                  }`}
+                                >
+                                  <span>{service.label}</span>
+                                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-70" />
+                                </Link>
+                              )
+                            })}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                )
+              }
 
               return (
                 <Link
@@ -129,23 +237,67 @@ export function Header() {
             className="fixed inset-0 z-40 bg-[#451A23] text-[#FCF5F2] flex flex-col pt-24 pb-8 px-6 overflow-y-auto lg:hidden"
           >
             <nav aria-label="Mobile Navigation" className="flex-1 space-y-5">
-              {NAV_LINKS.map((item, idx) => (
-                <motion.div
-                  key={item.to}
-                  initial={{ opacity: 0, y: 14 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.06 * idx }}
-                  className="border-b border-[#F7C1C1]/15 pb-4"
-                >
-                  <Link
-                    to={item.to}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="block font-[family-name:var(--font-display)] text-3xl text-[#FCF5F2]"
+              {NAV_LINKS.map((item, idx) => {
+                const isServices = 'hasDropdown' in item && item.hasDropdown
+                if (isServices) {
+                  return (
+                    <motion.div
+                      key={item.to}
+                      initial={{ opacity: 0, y: 14 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.06 * idx }}
+                      className="border-b border-[#F7C1C1]/15 pb-4"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setMobileServicesOpen((prev) => !prev)}
+                        aria-expanded={mobileServicesOpen}
+                        className="flex w-full items-center justify-between font-[family-name:var(--font-display)] text-3xl text-[#FCF5F2] cursor-pointer"
+                      >
+                        <span>{item.label}</span>
+                        <ChevronDown
+                          className={`h-5 w-5 text-[#F7C1C1] transition-transform duration-200 ${
+                            mobileServicesOpen ? 'rotate-180' : ''
+                          }`}
+                        />
+                      </button>
+                      {mobileServicesOpen && (
+                        <div className="mt-3 space-y-2 pl-3 border-l border-[#F7C1C1]/25">
+                          {SERVICE_NAV_ITEMS.map((service) => (
+                            <Link
+                              key={service.to}
+                              to={service.to}
+                              onClick={() => setMobileMenuOpen(false)}
+                              className="flex items-center justify-between py-1.5 text-sm text-[#F7C1C1] hover:text-[#FCF5F2]"
+                            >
+                              <span>{service.label}</span>
+                              <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
+                            </Link>
+                          ))}
+                        </div>
+                      )}
+                    </motion.div>
+                  )
+                }
+
+                return (
+                  <motion.div
+                    key={item.to}
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.06 * idx }}
+                    className="border-b border-[#F7C1C1]/15 pb-4"
                   >
-                    {item.label}
-                  </Link>
-                </motion.div>
-              ))}
+                    <Link
+                      to={item.to}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="block font-[family-name:var(--font-display)] text-3xl text-[#FCF5F2]"
+                    >
+                      {item.label}
+                    </Link>
+                  </motion.div>
+                )
+              })}
             </nav>
 
             <div className="mt-8 pt-4 border-t border-[#F7C1C1]/15">

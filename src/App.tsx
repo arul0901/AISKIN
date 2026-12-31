@@ -5,6 +5,15 @@ import { Layout } from './components/layout/Layout'
 
 const HomePage = lazy(() => import('./pages/HomePage'))
 const ServicesPage = lazy(() => import('./pages/ServicesPage'))
+const GlutathioneIvOldWashermanpetPage = lazy(
+  () => import('./pages/services/glutathione-iv-old-washermanpet')
+)
+const WeightFatLossOldWashermanpetPage = lazy(
+  () => import('./pages/services/weight-fat-loss-old-washermanpet')
+)
+const DoubleChinTreatmentOldWashermanpetPage = lazy(
+  () => import('./pages/services/double-chin-treatment-old-washermanpet')
+)
 const AboutPage = lazy(() => import('./pages/AboutPage'))
 const ContactPage = lazy(() => import('./pages/ContactPage'))
 
@@ -32,6 +41,18 @@ function AnimatedRoutes() {
           <Routes location={location}>
             <Route path="/" element={<HomePage />} />
             <Route path="/services" element={<ServicesPage />} />
+            <Route
+              path="/services/glutathione-iv-old-washermanpet"
+              element={<GlutathioneIvOldWashermanpetPage />}
+            />
+            <Route
+              path="/services/weight-fat-loss-old-washermanpet"
+              element={<WeightFatLossOldWashermanpetPage />}
+            />
+            <Route
+              path="/services/double-chin-treatment-old-washermanpet"
+              element={<DoubleChinTreatmentOldWashermanpetPage />}
+            />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="*" element={<HomePage />} />
