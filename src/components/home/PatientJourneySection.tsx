@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import gsap from 'gsap'
 import {
@@ -26,11 +26,11 @@ import { PATIENT_JOURNEY_STEPS } from '../../data/clinicInfo'
 import { useReducedMotionPref } from '../../hooks/useReducedMotionPref'
 
 const EDITORIAL_QUOTES = [
-  '“Beauty feels the same as you!”',
-  '“Beauty is personal. Care should be too.”',
-  '“Honest clinical guidance, never a template.”',
-  '“Calm hospitality meets medical precision.”',
-  '“Dedicated follow-up for lasting confidence.”',
+  '“Every skin concern deserves to be heard.”',
+  '“The right approach begins with understanding your skin.”',
+  '“A treatment plan shaped around your individual needs.”',
+  '“Thoughtful care at every step of your treatment.”',
+  '“Your skin-care journey continues beyond treatment.”',
 ] as const
 
 interface StageHighlight {
@@ -40,29 +40,29 @@ interface StageHighlight {
 
 const STAGE_HIGHLIGHTS: StageHighlight[][] = [
   [
-    { icon: MessageCircle, label: 'Private setting' },
-    { icon: Sparkles, label: 'Aesthetic goals' },
-    { icon: ClipboardList, label: 'Medical history review' },
+    { icon: MessageCircle, label: 'Understand Your Concerns' },
+    { icon: Sparkles, label: 'Discuss Treatment Goals' },
+    { icon: ClipboardList, label: 'Initial Consultation' },
   ],
   [
-    { icon: Stethoscope, label: 'Skin & hair evaluation' },
-    { icon: ShieldCheck, label: 'Clinical appropriateness' },
-    { icon: HeartHandshake, label: 'Individualized focus' },
+    { icon: Stethoscope, label: 'Skin Condition Assessment' },
+    { icon: ShieldCheck, label: 'Concern Identification' },
+    { icon: HeartHandshake, label: 'Treatment Suitability' },
   ],
   [
-    { icon: FileText, label: 'Transparent roadmap' },
-    { icon: ShieldCheck, label: 'Considerations shared' },
-    { icon: Sparkles, label: 'Accessible pricing' },
+    { icon: FileText, label: 'Tailored Treatment Options' },
+    { icon: ShieldCheck, label: 'Clear Treatment Guidance' },
+    { icon: Sparkles, label: 'Personalised Care Plan' },
   ],
   [
-    { icon: Stethoscope, label: 'Medical precision' },
-    { icon: HeartHandshake, label: 'Comfort hospitality' },
-    { icon: ShieldCheck, label: 'Clinical hygiene' },
+    { icon: Stethoscope, label: 'Professional Treatment Delivery' },
+    { icon: HeartHandshake, label: 'Patient Comfort' },
+    { icon: ShieldCheck, label: 'Clinical Care Standards' },
   ],
   [
-    { icon: CalendarCheck, label: 'Post-treatment check-ins' },
-    { icon: FileText, label: 'Aftercare guidance' },
-    { icon: Sparkles, label: 'Ongoing skin health' },
+    { icon: CalendarCheck, label: 'Personalised Aftercare' },
+    { icon: FileText, label: 'Progress Review' },
+    { icon: Sparkles, label: 'Ongoing Skin-Care Guidance' },
   ],
 ]
 
@@ -201,7 +201,7 @@ export function PatientJourneySection() {
   }
 
   return (
-    <section className="bg-[#FCF5F2] py-14 md:py-18 border-t border-[#702D35]/10 overflow-hidden">
+    <section className="bg-white py-14 md:py-18 border-t border-[#702D35]/10 overflow-hidden">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-8 md:mb-10">
@@ -210,7 +210,7 @@ export function PatientJourneySection() {
               The AISkin Experience
             </p>
             <MaskedHeading
-              lines={['A Thoughtful,', 'Guided Patient Journey']}
+              lines={['Your Personalised Skin Treatment', 'Journey at AISKIN, Old Washermanpet']}
               className="text-4xl sm:text-5xl lg:text-[3.25rem] leading-[1.04] text-[#292123]"
             />
           </div>

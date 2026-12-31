@@ -28,61 +28,61 @@ export const CLINIC_INFO = {
 export const BRAND_VALUES = [
   {
     id: 'experience',
-    title: '7 Years of Experience',
-    subtitle: 'Established clinical perspective in aesthetic & anti-aging care.',
+    title: 'Skin-First Specialisation',
+    subtitle: 'Focused attention on diverse skin concerns, from acne and pigmentation to skin rejuvenation.',
   },
   {
     id: 'result-oriented',
-    title: 'Result-Oriented Approach',
-    subtitle: 'Thoughtful protocols tailored to measurable, natural-looking goals.',
+    title: 'Comprehensive Treatment Choices',
+    subtitle: 'Multiple skin, laser, hair and aesthetic treatment options under one roof.',
   },
   {
     id: 'accessible-pricing',
-    title: 'Premium Care at Accessible Prices',
-    subtitle: 'Elevated clinical standards designed to remain transparent and approachable.',
+    title: 'Individual Skin Analysis',
+    subtitle: 'Treatment recommendations guided by your skin condition, concerns and goals.',
   },
   {
     id: 'hospitality',
-    title: 'Warm Hospitality',
-    subtitle: 'A calm, welcoming environment centered on unhurried personal attention.',
+    title: 'Modern Aesthetic Techniques',
+    subtitle: 'Access to contemporary skin rejuvenation, laser and aesthetic procedures.',
   },
   {
     id: 'safety-trust',
-    title: 'Patient Safety and Trust',
-    subtitle: 'Medical assessment, informed consent, and honest clinical guidance.',
+    title: 'Continued Care & Guidance',
+    subtitle: 'Treatment-related guidance and aftercare recommendations throughout your care journey.',
   },
 ] as const
 
 export const PATIENT_JOURNEY_STEPS = [
   {
     step: '01',
-    title: 'Initial Consultation',
+    title: 'Understanding Your Skin Concerns',
     description:
-      'An unhurried conversation in a private setting to understand your aesthetic goals, concerns, and medical history.',
+      'Discuss your skin concerns, hair-related needs, treatment expectations and personal goals with Dr. Aiswarya.',
   },
   {
     step: '02',
-    title: 'Personalized Assessment',
+    title: 'Assessing Your Skin Needs',
     description:
-      'A clinical evaluation of skin texture, hair health, or facial harmony to identify what is genuinely appropriate for you.',
+      'Evaluate your skin condition and concerns to understand suitable treatment options based on individual requirements.',
   },
   {
     step: '03',
-    title: 'Treatment Planning',
+    title: 'Choosing the Right Treatment Approach',
     description:
-      'A clear, transparent care roadmap outlining suitable options, expected considerations, and accessible pricing.',
+      'Discuss suitable skin treatments, procedures, expected outcomes, treatment requirements and associated costs.',
   },
   {
     step: '04',
-    title: 'Professional Care',
+    title: 'Your Treatment, Guided with Care',
     description:
-      'Treatments performed with medical precision, comfort-focused hospitality, and strict clinical hygiene standards.',
+      'Receive the selected treatment with attention to individual needs, comfort and appropriate clinical practices.',
   },
   {
     step: '05',
-    title: 'Follow-up',
+    title: 'Supporting Your Ongoing Skin-Care Journey',
     description:
-      'Dedicated post-treatment check-ins and aftercare guidance to support your recovery and ongoing skin health.',
+      'Receive relevant aftercare instructions and follow-up guidance based on your treatment and individual skin-care needs.',
   },
 ] as const
 
@@ -90,22 +90,53 @@ export const PATIENT_JOURNEY_STEPS = [
  * Only authentic clinic-supplied testimonials may be published here.
  * Do not invent ratings, patient names, or clinical outcome claims.
  */
+export const GOOGLE_REVIEWS_URL = 'https://share.google/hVxvCr7VWwogdpFGA'
+
 export const CLINIC_TESTIMONIALS: TestimonialItem[] = [
   {
-    id: 'clinic-story-slot-1',
-    patientInitials: 'Verified Patient Stories',
-    treatmentContext: 'Awaiting Clinic Publication',
+    id: 'google-review-raj-kumar',
+    patientInitials: 'Raj Kumar',
+    treatmentContext: 'Under Eye Fillers · Google Review',
     quote:
-      'Authentic patient reflections are published here only with explicit written consent from AISkin patients. No ratings or reviews are ever fabricated.',
-    verifiedStatus: 'placeholder',
+      'I had an amazing experience...for my under Eye Fillers Dr.Aishwarya knowledgeable, and made me feel comfortable throughout the process...such a sweetest...the results are excellent and i truly appreciate their care and attention to detail...highly recommended...',
+    rating: 5,
+    verifiedStatus: 'google-review',
   },
   {
-    id: 'clinic-story-slot-2',
-    patientInitials: 'Consultation Experience',
-    treatmentContext: '7 Years of Patient-Centered Care',
+    id: 'google-review-megavarshini',
+    patientInitials: 'Megavarshini Jagannathan',
+    treatmentContext: 'GFC Treatment · Google Review',
     quote:
-      'Our team welcomes feedback following your consultation and follow-up visits to help future patients understand the warmth and transparency of our clinic.',
-    verifiedStatus: 'placeholder',
+      'I recently took GFC treatment at AI Skin Clinic, Tondiarpet, under Dr. Aishwarya. I had an excellent experience and I’m extremely happy with the results. Dr. Aishwarya is very professional, friendly, and explained the treatment clearly. She guided me throughout the process and made me feel very comfortable. I’m 100% satisfied with the results and the overall experience. Thank you so much, Dr. Aishwarya, for the wonderful care and guidance. Highly recommended!',
+    rating: 5,
+    verifiedStatus: 'google-review',
+  },
+  {
+    id: 'google-review-mirudhula',
+    patientInitials: 'Mirudhula Veerasamy',
+    treatmentContext: 'Clinic Experience · Google Review',
+    quote:
+      'Beautiful ambience, friendly atmosphere, and affordable treatments! Dr. Aishwarya is very kind, professional, and explains everything clearly. Had a wonderful experience. Highly recommended.',
+    rating: 5,
+    verifiedStatus: 'google-review',
+  },
+  {
+    id: 'google-review-nisha-nivedha',
+    patientInitials: 'Nisha Nivedha',
+    treatmentContext: 'Glutathione IV & Under-Eye Peel · Google Review',
+    quote:
+      'I took Glutathione IV and under-eye peel. The entire experience was excellent from consultation to aftercare. Dr.Aishwarya was very professional, and I’m happy with the glow and improvement I see. Highly recommended.',
+    rating: 5,
+    verifiedStatus: 'google-review',
+  },
+  {
+    id: 'google-review-priya-jegan',
+    patientInitials: 'Priya Jegan',
+    treatmentContext: 'Glutathione IV & Skin Boosters · Google Review',
+    quote:
+      'Took glutathione IV and skin boosters treatment and loved how welcoming the clinic felt. The friendly staff and excellent follow-up made the whole experience even better. Will sure recommend to my friends and family. Must visit clinic in Chennai.',
+    rating: 5,
+    verifiedStatus: 'google-review',
   },
 ]
 
@@ -116,12 +147,12 @@ export const CLINIC_TESTIMONIALS: TestimonialItem[] = [
 export const MEDICAL_TEAM_PROFILES: PractitionerProfile[] = [
   {
     id: 'clinical-lead-slot',
-    name: 'Lead Aesthetic Physician',
-    role: 'Medical Aesthetics & Anti-Aging',
-    credentials: '[Verified Medical Registration & Credentials Pending Clinic Input]',
-    focusAreas: ['Facial Aesthetics', 'Injectables', 'Personalized Assessment'],
-    bio: 'Leads clinical consultations and individualized treatment planning, ensuring every procedure begins with a thorough medical evaluation and informed consent.',
-    verified: false,
+    name: 'Dr. Aiswarya',
+    role: 'Lead Aesthetic Clinician · 7+ Years Experience',
+    credentials: 'Clinical Aesthetic & Skin, Hair Assessment Specialist',
+    focusAreas: ['Skin Assessment', 'Facial Aesthetics', 'Hair & Scalp Care'],
+    bio: 'With over 7 years of clinical aesthetic experience, Dr. Aiswarya follows an individualised approach to skin assessment and treatment planning, with dedicated care for hair concerns and aesthetic goals.',
+    verified: true,
   },
   {
     id: 'dermatology-laser-slot',

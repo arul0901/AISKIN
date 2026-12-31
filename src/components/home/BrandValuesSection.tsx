@@ -1,4 +1,4 @@
-﻿import { Award, Target, Gem, HeartHandshake, ShieldCheck } from 'lucide-react'
+import { Award, Target, Gem, HeartHandshake, ShieldCheck } from 'lucide-react'
 import { BRAND_VALUES } from '../../data/clinicInfo'
 
 const VALUE_ICONS = {
@@ -13,10 +13,21 @@ export function BrandValuesSection() {
   return (
     <section
       aria-label="AISkin Core Values"
-      className="bg-[#FCF5F2] border-b border-[#702D35]/15 py-14 md:py-20"
+      className="bg-white border-b border-[#702D35]/15 py-14 md:py-20"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-        <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-5 px-5 pb-2 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-5">
+        <div className="max-w-3xl mb-10 md:mb-12">
+          <p className="text-[11px] uppercase tracking-[0.22em] text-[#702D35] mb-3">
+            The AISKIN Advantage
+          </p>
+          <h2 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl lg:text-5xl leading-[1.08] text-[#292123]">
+            What Makes AISKIN a Preferred Choice for{' '}
+            <span className="font-[family-name:var(--font-editorial)] italic text-[#702D35]">
+              Skin Treatments in Old Washermanpet?
+            </span>
+          </h2>
+        </div>
+        <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-5 no-scrollbar -mx-5 px-5 pb-2 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-5">
           {BRAND_VALUES.map((value, idx) => {
             const Icon = VALUE_ICONS[value.id]
             const isPrimary = idx % 2 === 1

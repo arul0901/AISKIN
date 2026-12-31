@@ -1,8 +1,8 @@
 ﻿import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowLeft, ArrowRight, Quote } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Quote, Star } from 'lucide-react'
 import { MaskedHeading } from '../ui/MaskedHeading'
-import { CLINIC_TESTIMONIALS } from '../../data/clinicInfo'
+import { CLINIC_TESTIMONIALS, GOOGLE_REVIEWS_URL } from '../../data/clinicInfo'
 import type { TestimonialItem } from '../../types/clinic'
 import { useReducedMotionPref } from '../../hooks/useReducedMotionPref'
 
@@ -63,19 +63,31 @@ function AsymmetricCardShape({
   )
 }
 
+const REVIEW_PREVIEW_LIMIT = 155
+
 function TestimonialCard({
   item,
   position,
   onSelect,
   prefersReduced,
+  isExpanded = false,
+  onToggleExpand,
 }: {
   item: DisplayTestimonial
   position: 'left' | 'center' | 'right'
   onSelect?: () => void
   prefersReduced: boolean
+  isExpanded?: boolean
+  onToggleExpand?: () => void
 }) {
   const isCenter = position === 'center'
   const slant = position === 'right' ? 'right-down' : 'left-down'
+  const isLong = item.quote.length > REVIEW_PREVIEW_LIMIT
+  const showFull = isCenter && isExpanded
+  const displayQuote =
+    isLong && !showFull
+      ? `${item.quote.slice(0, REVIEW_PREVIEW_LIMIT).trimEnd()}…`
+      : item.quote
 
   const offsetTransform =
     position === 'left'
@@ -132,7 +144,7 @@ function TestimonialCard({
 
         {/* Overlapping Circular Profile / Initials Avatar */}
         <div
-          className={`absolute left-1/2 -translate-x-1/2 -top-7 flex items-center justify-center rounded-full border-4 border-[#FCF5F2] shadow-sm overflow-hidden ${
+          className={`absolute left-1/2 -translate-x-1/2 -top-7 flex items-center justify-center rounded-full border-4 border-white shadow-sm overflow-hidden ${
             isCenter
               ? 'h-14 w-14 bg-[#702D35] text-[#FCF5F2]'
               : 'h-12 w-12 bg-[#451A23] text-[#F7C1C1]'
@@ -161,19 +173,52 @@ function TestimonialCard({
           </p>
         </div>
 
-        {/* Minimal Burgundy Quotation Icon */}
-        <div className="my-2.5 flex justify-center">
-          <Quote
-            className="h-5 w-5 text-[#702D35]"
-            strokeWidth={1.5}
-            aria-hidden="true"
-          />
-        </div>
+        {/* Star Rating or Minimal Burgundy Quotation Icon */}
+        {item.rating ? (
+          <div
+            className="my-2.5 flex items-center justify-center gap-1"
+            aria-label={`${item.rating} out of 5 stars`}
+          >
+            {Array.from({ length: item.rating }).map((_, idx) => (
+              <Star
+                key={idx}
+                className="h-3.5 w-3.5 fill-[#D49B35] text-[#D49B35]"
+                aria-hidden="true"
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="my-2.5 flex justify-center">
+            <Quote
+              className="h-5 w-5 text-[#702D35]"
+              strokeWidth={1.5}
+              aria-hidden="true"
+            />
+          </div>
+        )}
 
         {/* Testimonial Copy */}
-        <p className="font-[family-name:var(--font-editorial)] italic text-xs sm:text-[13px] leading-relaxed text-[#292123]/80">
-          “{item.quote}”
+        <p
+          className={`font-[family-name:var(--font-editorial)] italic text-xs sm:text-[13px] leading-relaxed text-[#292123]/80 ${
+            showFull ? '' : 'min-h-[78px]'
+          }`}
+        >
+          “{displayQuote}”
         </p>
+
+        {isLong && isCenter && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation()
+              onToggleExpand?.()
+            }}
+            aria-expanded={showFull}
+            className="mt-2.5 inline-flex items-center text-[11px] font-medium uppercase tracking-[0.16em] text-[#702D35] hover:text-[#451A23] underline underline-offset-4 cursor-pointer transition-colors"
+          >
+            {showFull ? 'See less' : 'See more'}
+          </button>
+        )}
       </div>
     </motion.article>
   )
@@ -182,21 +227,33 @@ function TestimonialCard({
 export function TestimonialsSection() {
   const [activeIndex, setActiveIndex] = useState(0)
   const [isPaused, setIsPaused] = useState(false)
+  const [expandedReviewId, setExpandedReviewId] = useState<string | null>(null)
   const touchStartXRef = useRef<number | null>(null)
   const { prefersReduced } = useReducedMotionPref()
 
   const total = BASE_TESTIMONIALS.length
+  const activeReview = BASE_TESTIMONIALS[activeIndex]
+  const isActiveExpanded = expandedReviewId === activeReview.id
 
   useEffect(() => {
-    if (prefersReduced || isPaused) return
+    if (prefersReduced || isPaused || expandedReviewId !== null) return
     const timer = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % total)
     }, 5500)
     return () => clearInterval(timer)
-  }, [prefersReduced, isPaused, total])
+  }, [prefersReduced, isPaused, expandedReviewId, total])
 
-  const prev = () => setActiveIndex((i) => (i - 1 + total) % total)
-  const next = () => setActiveIndex((i) => (i + 1) % total)
+  const prev = () => {
+    setExpandedReviewId(null)
+    setActiveIndex((i) => (i - 1 + total) % total)
+  }
+  const next = () => {
+    setExpandedReviewId(null)
+    setActiveIndex((i) => (i + 1) % total)
+  }
+  const toggleExpandActive = () => {
+    setExpandedReviewId((curr) => (curr === activeReview.id ? null : activeReview.id))
+  }
 
   const leftIndex = (activeIndex - 1 + total) % total
   const rightIndex = (activeIndex + 1) % total
@@ -217,7 +274,7 @@ export function TestimonialsSection() {
   return (
     <section
       aria-label="Words from Our Patients"
-      className="bg-[#FCF5F2] py-12 md:py-16 border-t border-[#702D35]/10 overflow-hidden"
+      className="bg-white py-12 md:py-16 border-t border-[#702D35]/10 overflow-hidden"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
         {/* Section Heading */}
@@ -249,10 +306,12 @@ export function TestimonialsSection() {
 
           <div className="lg:col-span-4">
             <TestimonialCard
-              key={`center-${BASE_TESTIMONIALS[activeIndex].id}`}
-              item={BASE_TESTIMONIALS[activeIndex]}
+              key={`center-${activeReview.id}`}
+              item={activeReview}
               position="center"
               prefersReduced={prefersReduced}
+              isExpanded={isActiveExpanded}
+              onToggleExpand={toggleExpandActive}
             />
           </div>
 
@@ -283,9 +342,11 @@ export function TestimonialsSection() {
               className="mx-auto max-w-[300px]"
             >
               <TestimonialCard
-                item={BASE_TESTIMONIALS[activeIndex]}
+                item={activeReview}
                 position="center"
                 prefersReduced={prefersReduced}
+                isExpanded={isActiveExpanded}
+                onToggleExpand={toggleExpandActive}
               />
             </motion.div>
           </AnimatePresence>
@@ -309,7 +370,10 @@ export function TestimonialsSection() {
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setActiveIndex(idx)}
+                  onClick={() => {
+                    setExpandedReviewId(null)
+                    setActiveIndex(idx)
+                  }}
                   aria-label={`View story ${idx + 1}`}
                   aria-current={isActive ? 'true' : undefined}
                   className={`h-3 rounded-full transition-all duration-300 cursor-pointer ${
@@ -330,6 +394,19 @@ export function TestimonialsSection() {
           >
             <ArrowRight className="h-4 w-4" />
           </button>
+        </div>
+
+        {/* Google Business Profile Link */}
+        <div className="mt-6 flex justify-center">
+          <a
+            href={GOOGLE_REVIEWS_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.2em] text-[#702D35] hover:text-[#451A23] transition-colors border-b border-[#702D35]/30 pb-1"
+          >
+            <span>Read Verified Reviews on Google</span>
+            <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </a>
         </div>
       </div>
     </section>

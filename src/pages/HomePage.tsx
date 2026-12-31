@@ -4,31 +4,33 @@ import { AboutPreviewSection } from '../components/home/AboutPreviewSection'
 import { SkincareStorySection } from '../components/home/SkincareStorySection'
 import { BentoServicesSection } from '../components/home/BentoServicesSection'
 import { VitaminScienceSection } from '../components/home/VitaminScienceSection'
-import { FeaturedTreatmentsCarousel } from '../components/home/FeaturedTreatmentsCarousel'
 import { BrandValuesSection } from '../components/home/BrandValuesSection'
 import { PatientJourneySection } from '../components/home/PatientJourneySection'
 import { WhyChooseSection } from '../components/home/WhyChooseSection'
+import { DoctorSection } from '../components/home/DoctorSection'
 import { InstagramGallerySection } from '../components/home/InstagramGallerySection'
+import { TestimonialsSection } from '../components/home/TestimonialsSection'
 import { FinalCTASection } from '../components/home/FinalCTASection'
 
 export default function HomePage() {
   return (
     <>
       <SEOHead
-        title="AISkin – Aesthetics & Anti-Aging | Personalized Medical Aesthetic Care"
-        description="With 7 years of experience, AISkin offers personalized skin rejuvenation, hair restoration, injectables, laser treatments, and wellness care in a warm, welcoming clinic."
+        title="AISkin – Aesthetics & Anti-Aging | Skin, Hair & Aesthetic Clinic in Old Washermanpet, Chennai"
+        description="With 7+ years of clinical aesthetic experience, Dr. Aiswarya at AISKIN offers personalised skin treatments, hair care, and advanced aesthetic procedures in Old Washermanpet, Chennai."
         canonicalPath="/"
       />
       <HeroSection />
       <AboutPreviewSection />
       <SkincareStorySection />
+      <WhyChooseSection />
       <BentoServicesSection />
       <VitaminScienceSection />
-      <FeaturedTreatmentsCarousel />
       <BrandValuesSection />
       <PatientJourneySection />
-      <WhyChooseSection />
       <InstagramGallerySection />
+      <DoctorSection />
+      <TestimonialsSection />
       <FinalCTASection />
     </>
   )

@@ -3,7 +3,8 @@
   patientInitials: string
   treatmentContext: string
   quote: string
-  verifiedStatus: 'clinic-supplied' | 'placeholder'
+  rating?: number
+  verifiedStatus: 'clinic-supplied' | 'google-review' | 'placeholder'
 }
 
 export interface PractitionerProfile {

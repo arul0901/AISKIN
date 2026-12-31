@@ -1,4 +1,4 @@
-﻿import { ArrowRight } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { MaskedHeading } from '../ui/MaskedHeading'
 import { MagneticButton } from '../ui/MagneticButton'
 
@@ -16,24 +16,27 @@ export function FinalCTASection() {
 
       <div className="relative mx-auto max-w-3xl px-5 sm:px-8">
         <p className="text-[11px] uppercase tracking-[0.24em] text-[#F7C1C1]/85 mb-5">
-          Begin Your Care
+          Your Skin Deserves the Right Care
         </p>
 
         <MaskedHeading
-          lines={['A More Confident You', 'Starts Here.']}
+          lines={['Begin Your Skin Care', 'Journey with AISKIN.']}
           className="text-4xl sm:text-6xl lg:text-7xl leading-[1.03] text-[#F7C1C1]"
         />
 
         <p className="mt-6 max-w-xl mx-auto text-sm sm:text-base leading-relaxed text-[#FCF5F2]/80 font-light">
-          Schedule a private consultation with our clinical team to discuss your skin,
-          hair, or aesthetic goals in a calm, transparent setting.
+          Personalised skin, hair and aesthetic treatments tailored to your needs in Old
+          Washermanpet, Chennai.
         </p>
 
-        <div className="mt-10">
+        <div className="mt-10 flex flex-col items-center gap-4">
           <MagneticButton to="/contact" variant="secondary">
             <span>Book Your Consultation</span>
             <ArrowRight className="h-4 w-4" />
           </MagneticButton>
+          <p className="font-[family-name:var(--font-editorial)] italic text-base sm:text-lg text-[#F7C1C1]/85">
+            Beautiful skin begins with the right care.
+          </p>
         </div>
       </div>
     </section>

@@ -1,4 +1,3 @@
-﻿import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronRight } from 'lucide-react'
@@ -16,7 +15,6 @@ interface BentoItem {
 
 interface BentoTab {
   id: 'aesthetics' | 'laser-wellness'
-  label: string
   tallLeft: BentoItem
   tallMiddle: BentoItem
   topRight: BentoItem
@@ -29,58 +27,58 @@ interface BentoTab {
 const BENTO_TABS: BentoTab[] = [
   {
     id: 'aesthetics',
-    label: 'Aesthetics & Skin',
+    
     tallLeft: {
-      id: 'bento-consultations',
-      title: 'Consultations',
-      subtitle: 'Individualized Clinical Assessment',
-      to: '/contact?treatment=General%20Aesthetic%20Consultation',
-      image: CLINIC_IMAGERY.clinicConsultation,
-      imageAlt: 'Private aesthetic consultation at AISkin',
+      id: 'bento-prp-hair',
+      title: '01 — PRP Hair Treatment',
+      subtitle: 'A platelet-rich plasma treatment option for selected hair thinning and hair-loss concerns.',
+      to: '/services?category=hair-scalp',
+      image: CLINIC_IMAGERY.hairScalp,
+      imageAlt: 'PRP hair restoration treatment at AISKIN',
     },
     tallMiddle: {
-      id: 'bento-facials',
-      title: 'Facials & Skin Rejuvenation',
-      subtitle: 'Hydra Facial · Medi Facial · LED',
-      to: '/services?category=facials-skin-rejuvenation',
-      image: CLINIC_IMAGERY.facialGlow,
-      imageAlt: 'Clinical facial skin rejuvenation',
+      id: 'bento-gfc-hair',
+      title: '02 — GFC Hair Treatment',
+      subtitle: 'A growth factor concentrate-based approach to personalised hair restoration care.',
+      to: '/services?category=hair-scalp',
+      image: CLINIC_IMAGERY.injectables,
+      imageAlt: 'GFC hair restoration care',
     },
     topRight: {
-      id: 'bento-injectables',
-      title: 'Anti-Aging & Injectables',
-      subtitle: 'Botox · Fillers · Skin Boosters · PDRN',
-      to: '/services?category=anti-aging-injectables',
-      image: CLINIC_IMAGERY.injectables,
-      imageAlt: 'Anti-aging and injectable aesthetics',
+      id: 'bento-laser-hair',
+      title: '03 — Laser Hair Removal',
+      subtitle: 'Laser-based treatment designed to reduce unwanted hair growth across selected body areas.',
+      to: '/services?category=laser-hair-removal',
+      image: CLINIC_IMAGERY.laserHair,
+      imageAlt: 'Laser hair removal at AISKIN Old Washermanpet',
     },
     midRight: {
-      id: 'bento-peels',
-      title: 'Chemical Peels',
-      subtitle: 'Mandelic · Azelaic · Reti · Yellow Peel',
-      to: '/services?category=chemical-peels',
-      image: CLINIC_IMAGERY.chemicalPeel,
-      imageAlt: 'Controlled chemical peel care',
+      id: 'bento-hair-microneedling',
+      title: '04 — Hair Microneedling',
+      subtitle: 'A scalp-focused procedure incorporated into selected hair treatment protocols.',
+      to: '/services?category=hair-scalp',
+      image: CLINIC_IMAGERY.laserCare,
+      imageAlt: 'Scalp microneedling protocol',
     },
     bottomLeft: {
-      id: 'bento-lesions',
-      title: 'Skin Lesion Care',
-      subtitle: 'Skin Tag · Mole · Wart Removal',
-      to: '/services?category=skin-lesion',
-      image: CLINIC_IMAGERY.skinLesion,
-      imageAlt: 'Clinical skin lesion evaluation',
+      id: 'bento-hair-meso',
+      title: '05 — Hair Mesotherapy',
+      subtitle: 'A scalp treatment involving selected formulations based on individual hair-care needs.',
+      to: '/services?category=hair-scalp',
+      image: CLINIC_IMAGERY.facialGlow,
+      imageAlt: 'Hair mesotherapy scalp care',
     },
     bottomMiddle: {
-      id: 'bento-texture',
-      title: 'Regenerative Care',
-      subtitle: 'GFC · PRP · PRF · Exosomes',
-      to: '/services?category=anti-aging-injectables',
+      id: 'bento-exosome-hair',
+      title: '06 — Exosome Hair Treatment',
+      subtitle: 'An advanced hair treatment approach involving exosome-based formulations.',
+      to: '/services?category=hair-scalp',
       image: CLINIC_IMAGERY.skinTexture,
-      imageAlt: 'Natural skin texture and regenerative care',
+      imageAlt: 'Exosome hair restoration treatment',
     },
     bottomRight: {
       id: 'bento-all-aesthetics',
-      title: 'Explore all 9 treatment categories in our directory',
+      title: 'Explore all hair, laser & skin treatments at AISKIN',
       subtitle: 'View Full Directory',
       to: '/services',
       isDirectoryCard: true,
@@ -88,7 +86,6 @@ const BENTO_TABS: BentoTab[] = [
   },
   {
     id: 'laser-wellness',
-    label: 'Hair, Laser & Wellness',
     tallLeft: {
       id: 'bento-hair',
       title: 'Hair & Scalp Restoration',
@@ -207,43 +204,24 @@ function BentoTile({ item, className = '' }: { item: BentoItem; className?: stri
 }
 
 export function BentoServicesSection() {
-  const [activeTabId, setActiveTabId] = useState<'aesthetics' | 'laser-wellness'>(
-    'aesthetics'
-  )
-  const activeTab = BENTO_TABS.find((t) => t.id === activeTabId) ?? BENTO_TABS[0]
+  const activeTab = BENTO_TABS[0]
 
   return (
-    <section className="bg-white py-20 md:py-28 border-t border-[#702D35]/10">
+    <section className="bg-white pt-10 md:pt-12 pb-16 md:pb-20 border-t border-[#702D35]/10">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-        {/* Editorial Slash-Separated Tab Header */}
-        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2 mb-10">
-          {BENTO_TABS.map((tab, idx) => {
-            const isActive = tab.id === activeTabId
-            return (
-              <div key={tab.id} className="flex items-baseline gap-4">
-                {idx > 0 && (
-                  <span
-                    aria-hidden="true"
-                    className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl text-[#292123]/25"
-                  >
-                    /
-                  </span>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setActiveTabId(tab.id)}
-                  className={`font-[family-name:var(--font-display)] text-3xl sm:text-4xl lg:text-5xl transition-colors cursor-pointer ${
-                    isActive
-                      ? 'text-[#292123]'
-                      : 'text-[#292123]/30 hover:text-[#702D35]/70'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              </div>
-            )
-          })}
+        <div className="max-w-3xl mb-6">
+          <p className="text-[11px] uppercase tracking-[0.22em] text-[#702D35] mb-2.5">
+            Hair &amp; Laser Specialities
+          </p>
+          <h2 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl lg:text-[2.85rem] leading-[1.08] text-[#292123]">
+            Advanced Hair Treatments &amp;{' '}
+            <span className="font-[family-name:var(--font-editorial)] italic text-[#702D35]">
+              Laser Hair Removal in Old Washermanpet
+            </span>
+          </h2>
         </div>
+
+
 
         {/* Asymmetric Bento Grid */}
         <AnimatePresence mode="wait">
@@ -283,4 +261,3 @@ export function BentoServicesSection() {
     </section>
   )
 }
-

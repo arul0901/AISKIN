@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -148,31 +148,34 @@ export function HeroSection() {
             >
               <Sparkles className="h-3.5 w-3.5 text-[#F7C1C1]" aria-hidden="true" />
               <span className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#F7C1C1]">
-                7 Years of Clinical Aesthetic Experience
+                7+ Years of Clinical Aesthetic Experience
               </span>
             </div>
 
             <h1
               ref={headlineRef}
-              className="font-[family-name:var(--font-display)] text-[clamp(2.45rem,8.2vw,5.4rem)] leading-[0.98] tracking-[-0.02em] text-[#FCF5F2]"
+              className="font-[family-name:var(--font-display)] text-[clamp(2.05rem,4.5vw,3.95rem)] leading-[1.03] tracking-[-0.02em] text-[#FCF5F2]"
             >
               <span className="block overflow-hidden pb-1">
-                <span className="hero-line-inner block">The Art of</span>
+                <span className="hero-line-inner block">Skin, Hair &amp; Aesthetic Clinic</span>
               </span>
               <span className="block overflow-hidden pb-2">
                 <span className="hero-line-inner block font-[family-name:var(--font-editorial)] italic font-normal text-[#F7C1C1]">
-                  Timeless Beauty.
+                  in Old Washermanpet, Chennai
                 </span>
               </span>
             </h1>
 
-            <p
-              ref={copyRef}
-              className="mt-6 max-w-xl text-base sm:text-lg leading-relaxed text-[#FCF5F2]/82 font-light"
-            >
-              Personalized aesthetic treatments, premium care and a welcoming
-              experience designed around your unique needs.
-            </p>
+            <div ref={copyRef} className="mt-5 space-y-3">
+              <p className="font-[family-name:var(--font-editorial)] italic text-lg sm:text-xl text-[#F7C1C1]">
+                Personalised Care. Confident You.
+              </p>
+              <p className="max-w-xl text-sm sm:text-base leading-relaxed text-[#FCF5F2]/82 font-light">
+                AISKIN Aesthetic &amp; Anti-Aging offers personalised skin treatments, hair
+                care and advanced aesthetic procedures in Old Washermanpet, Chennai, with
+                treatment approaches tailored to individual concerns and needs.
+              </p>
+            </div>
 
             {/* Staggered CTAs */}
             <div
@@ -185,7 +188,7 @@ export function HeroSection() {
               </MagneticButton>
 
               <MagneticButton to="/services" variant="outline-light">
-                <span>Explore Treatments</span>
+                <span>Explore Our Treatments</span>
               </MagneticButton>
             </div>
           </div>
@@ -242,7 +245,7 @@ export function HeroSection() {
           to="/services"
           className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.22em] text-[#F7C1C1]/70 hover:text-[#FCF5F2] transition-colors"
         >
-          <span>Explore Treatments</span>
+          <span>Explore Our Treatments</span>
           <ArrowDown className="h-3 w-3 animate-bounce" aria-hidden="true" />
         </Link>
       </div>

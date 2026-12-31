@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -31,108 +31,108 @@ interface StoryStage {
 
 const STORY_STAGES: StoryStage[] = [
   {
-    id: 'science-meets-aesthetics',
+    id: 'skin-rejuvenation',
     step: '01',
-    shortTitle: 'Science',
-    eyebrow: 'Clinical Evaluation',
-    title: 'Science Meets Aesthetics',
-    quote: 'Every thoughtful protocol begins with understanding your skin.',
+    shortTitle: 'Skin Rejuvenation',
+    eyebrow: 'Advanced Skin Care',
+    title: 'Advanced Skin Rejuvenation Treatments',
+    quote: "Personalised care for healthier-looking, refreshed skin.",
     description:
-      'Understanding individual skin concerns through clinical evaluation—mapping texture, sensitivity, and barrier health before recommending any care.',
+      'Explore skin rejuvenation treatments designed to address dullness, uneven texture and visible signs of ageing.',
     highlights: [
-      { label: 'One-on-One Assessment', detail: 'In-person skin & scalp evaluation' },
-      { label: 'Evidence-Informed', detail: 'Guided by 7 years of clinical practice' },
+      { label: 'Skin Booster & Skinvive', detail: 'Deep dermal hydration & luminosity' },
+      { label: 'NCTF & PDRN Treatments', detail: 'Cellular renewal & elasticity support' },
     ],
     serviceCategory: 'facials-skin-rejuvenation',
     image: CLINIC_IMAGERY.clinicConsultation,
-    imageAlt: 'Clinical skin assessment and patient consultation at AISkin',
+    imageAlt: 'Clinical skin rejuvenation consultation at AISKIN',
     annotations: [
-      { label: 'Clinical Evaluation', top: '34%', left: '32%' },
-      { label: 'Skin Mapping', top: '58%', left: '60%' },
+      { label: 'Skin Booster', top: '34%', left: '32%' },
+      { label: 'PDRN Renewal', top: '58%', left: '60%' },
     ],
   },
   {
-    id: 'care-crafted-for-you',
+    id: 'acne-pigmentation',
     step: '02',
-    shortTitle: 'Care',
-    eyebrow: 'Bespoke Protocols',
-    title: 'Care Crafted for You',
-    quote: 'Personalised planning shaped around your natural features.',
+    shortTitle: 'Acne & Pigmentation',
+    eyebrow: 'Targeted Skin Care',
+    title: 'Treatments for Acne & Pigmentation',
+    quote: "Understand your skin. Choose the right care.",
     description:
-      'Thoughtfully selected treatment plans based on individual skin needs—never templated regimens, always paced around your comfort and goals.',
+      'Explore personalised treatments for acne, dark spots, pigmentation and uneven skin tone.',
     highlights: [
-      { label: 'Tailored Roadmap', detail: 'Structured around your skin biology' },
-      { label: 'Transparent Guidance', detail: 'Clear options and accessible pricing' },
+      { label: 'Chemical Peels', detail: 'Mandelic, Azelaic, Yellow, Reti and other peel options.' },
+      { label: 'Skin Concern Treatments', detail: 'Options based on individual skin assessment.' },
     ],
-    serviceCategory: 'anti-aging-injectables',
-    image: CLINIC_IMAGERY.injectables,
-    imageAlt: 'Aesthetic specialist preparing a personalised treatment plan',
+    serviceCategory: 'chemical-peels',
+    image: CLINIC_IMAGERY.chemicalPeel,
+    imageAlt: 'Targeted acne and pigmentation peel treatment',
     annotations: [
-      { label: 'Tailored Plan', top: '38%', left: '36%' },
-      { label: 'Individual Needs', top: '62%', left: '58%' },
+      { label: 'Chemical Peels', top: '38%', left: '36%' },
+      { label: 'Tone Balance', top: '62%', left: '58%' },
     ],
   },
   {
-    id: 'restoring-skin-balance',
+    id: 'advanced-facials',
     step: '03',
-    shortTitle: 'Balance',
-    eyebrow: 'Barrier Support',
-    title: 'Restoring Skin Balance',
-    quote: 'Supporting hydration, comfort, and resilient skin texture.',
+    shortTitle: 'Advanced Facials',
+    eyebrow: 'Skin Cleansing & Hydration',
+    title: 'HydraFacial & Advanced Facial Treatments',
+    quote: "A refreshed approach to personalised skin care.",
     description:
-      'Supporting skin hydration, comfort, and nourishment through gentle clinical facials and barrier-first dermal formulations.',
+      'Explore facial treatments focused on cleansing, exfoliation, hydration and skin refreshment.',
     highlights: [
-      { label: 'Barrier Hydration', detail: 'Gentle serum and nutrient infusion' },
-      { label: 'Restorative Comfort', detail: 'Calming care for sensitive skin' },
+      { label: 'HydraFacial', detail: 'Multi-step cleansing and hydration' },
+      { label: 'Medi, OxyGeneo & Ice and Fire Facials', detail: 'Barrier-friendly clinical glow protocols' },
     ],
     serviceCategory: 'facials-skin-rejuvenation',
     image: CLINIC_IMAGERY.facialGlow,
-    imageAlt: 'Gentle hydrating facial treatment restoring skin comfort',
+    imageAlt: 'HydraFacial and advanced clinical facial treatment',
     annotations: [
-      { label: 'Hydration', top: '42%', left: '40%' },
-      { label: 'Skin Comfort', top: '64%', left: '62%' },
+      { label: 'HydraFacial', top: '42%', left: '40%' },
+      { label: 'OxyGeneo Glow', top: '64%', left: '62%' },
     ],
   },
   {
-    id: 'precision-in-every-treatment',
+    id: 'laser-aesthetic-care',
     step: '04',
-    shortTitle: 'Precision',
-    eyebrow: 'Clinical Execution',
-    title: 'Precision in Every Treatment',
-    quote: 'Detail-oriented care anchored in clinical hygiene and safety.',
+    shortTitle: 'Laser & Aesthetics',
+    eyebrow: 'Advanced Aesthetic Procedures',
+    title: 'Laser & Aesthetic Treatments in Chennai',
+    quote: "Personalised aesthetic care for your individual goals.",
     description:
-      'Detail-oriented care and thoughtful treatment execution in a serene clinical suite, upholding strict medical hygiene and safety standards.',
+      'Explore laser and non-surgical aesthetic procedures based on your skin concerns and treatment suitability.',
     highlights: [
-      { label: 'Medical Precision', detail: 'Calibrated to your skin profile' },
-      { label: 'Serene Sanctuary', detail: 'Unhurried, private treatment suites' },
+      { label: 'Carbon, Nd:YAG & Fractional CO2 Laser', detail: 'Phototype-calibrated laser care' },
+      { label: 'Botox, Fillers & Thread Lift', detail: 'Physician-led facial harmony' },
     ],
     serviceCategory: 'advanced-laser',
     image: CLINIC_IMAGERY.laserCare,
-    imageAlt: 'Detail-oriented aesthetic procedure performed under clinical oversight',
+    imageAlt: 'Precision laser and aesthetic care at AISKIN Chennai',
     annotations: [
-      { label: 'Precision Care', top: '46%', left: '42%' },
-      { label: 'Clinical Hygiene', top: '34%', left: '64%' },
+      { label: 'Laser Care', top: '46%', left: '42%' },
+      { label: 'Facial Harmony', top: '34%', left: '64%' },
     ],
   },
   {
-    id: 'mindful-beauty',
+    id: 'hair-restoration-care',
     step: '05',
-    shortTitle: 'Mindful',
-    eyebrow: 'Ongoing Ritual',
-    title: 'Mindful Beauty',
-    quote: 'Consistent daily care and dedicated follow-up for lasting confidence.',
+    shortTitle: 'Hair Restoration',
+    eyebrow: 'Advanced Hair & Scalp Treatments',
+    title: 'Personalised Hair Treatments',
+    quote: "Thoughtful care for your hair and scalp concerns.",
     description:
-      'Consistent daily skincare and personalised follow-up guidance that protect your results and nurture long-term skin confidence.',
+      'Explore treatment options for hair fall, thinning and scalp-related concerns.',
     highlights: [
-      { label: 'Daily Barrier Ritual', detail: 'Simple, sustainable home guidance' },
-      { label: 'Dedicated Follow-Up', detail: 'Post-treatment check-ins with our team' },
+      { label: 'PRP & GFC Hair Treatments', detail: 'Autologous follicular support' },
+      { label: 'Hair Microneedling & Mesotherapy', detail: 'Targeted scalp nourishment' },
     ],
-    serviceCategory: 'facials-skin-rejuvenation',
-    image: CLINIC_IMAGERY.skinTexture,
-    imageAlt: 'Woman following a simple daily skincare routine with natural skin',
+    serviceCategory: 'hair-scalp',
+    image: CLINIC_IMAGERY.hairScalp,
+    imageAlt: 'Personalised hair and scalp restoration treatment',
     annotations: [
-      { label: 'Skin Barrier', top: '50%', left: '34%' },
-      { label: 'Daily Care', top: '70%', left: '60%' },
+      { label: 'PRP & GFC', top: '42%', left: '34%' },
+      { label: 'Scalp Care', top: '66%', left: '58%' },
     ],
   },
 ]
@@ -410,7 +410,7 @@ export function SkincareStorySection() {
         </div>
 
         {/* Right Panel (50%): Full-Height Balanced Editorial Composition */}
-        <div className="relative flex h-full flex-col justify-between bg-gradient-to-b from-[#F7C1C1]/28 via-[#FCF5F2] to-[#FCF5F2] px-12 xl:px-16 pt-24 pb-10 pr-16 xl:pr-20">
+        <div className="relative flex h-full flex-col justify-between bg-white px-12 xl:px-16 pt-24 pb-10 pr-16 xl:pr-20">
           {/* Top Bar: Chapter Index & Stage Pills */}
           <div className="flex items-center justify-between gap-4 border-b border-[#702D35]/12 pb-4">
             <span className="text-[11px] uppercase tracking-[0.22em] text-[#702D35]">
@@ -524,7 +524,7 @@ export function SkincareStorySection() {
       <section
         ref={mobileRootRef}
         aria-label="Skincare Storytelling"
-        className={`lg:hidden bg-gradient-to-b from-[#F7C1C1]/25 via-[#FCF5F2] to-[#FCF5F2] border-t border-[#702D35]/12 ${
+        className={`lg:hidden bg-white border-t border-[#702D35]/12 ${
           prefersReduced
             ? 'py-10 px-4 sm:px-6 space-y-6'
             : 'h-[100dvh] flex flex-col justify-between pt-[72px] pb-20 px-4 sm:px-6 overflow-hidden'
@@ -548,7 +548,7 @@ export function SkincareStorySection() {
                 prefersReduced
                   ? 'relative'
                   : 'absolute inset-0'
-              } flex flex-col overflow-hidden rounded-3xl border border-[#702D35]/15 bg-[#FCF5F2] shadow-[0_18px_40px_-16px_rgba(69,26,35,0.22)] will-change-transform`}
+              } flex flex-col overflow-hidden rounded-3xl border border-[#702D35]/15 bg-white shadow-[0_18px_40px_-16px_rgba(69,26,35,0.22)] will-change-transform`}
             >
               {/* Top Stage Image + Annotation Markers */}
               <div className="relative h-[36%] min-h-[165px] max-h-[250px] w-full shrink-0 overflow-hidden bg-[#451A23]">

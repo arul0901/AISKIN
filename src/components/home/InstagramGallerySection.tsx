@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import {
@@ -26,44 +26,51 @@ interface GalleryPanel {
 
 const GALLERY_PANELS: GalleryPanel[] = [
   {
-    id: 'sanctuary-lounge',
-    category: 'Inside AISkin',
-    title: 'The Reception Sanctuary',
-    caption:
-      'A calm, welcoming lounge anchored by the AISkin emblem for unhurried arrivals.',
+    id: 'calm-welcoming-atmosphere',
+    category: '01 · Sanctuary Pillar',
+    title: 'Calm & Welcoming Atmosphere',
+    caption: 'A relaxing environment designed to make every visit comfortable.',
     image: '/clinic/reception-lounge.jpg',
-    alt: 'AISkin clinic reception lounge and wall emblem',
+    alt: 'AISkin calm and welcoming reception lounge',
     objectPosition: '58% 45%',
   },
   {
-    id: 'consultation-suite',
-    category: 'Private Care',
-    title: 'Individualized Consultation',
+    id: 'clean-hygienic-spaces',
+    category: '02 · Sanctuary Pillar',
+    title: 'Clean & Hygienic Spaces',
+    caption: 'Attention to cleanliness and hygiene throughout the clinic.',
+    image: '/clinic/reception-vertical.jpg',
+    alt: 'Clean and hygienic clinical interior at AISkin',
+    objectPosition: '50% 45%',
+  },
+  {
+    id: 'comfortable-treatment-rooms',
+    category: '03 · Sanctuary Pillar',
+    title: 'Comfortable Treatment Rooms',
     caption:
-      'Dedicated private suite for one-on-one skin assessments and transparent planning.',
+      'Thoughtfully arranged spaces for a more comfortable treatment experience.',
     image: '/clinic/consultation-suite.jpg',
-    alt: 'Private consultation suite at AISkin',
+    alt: 'Comfortable private consultation and treatment room at AISkin',
     objectPosition: '55% 45%',
   },
   {
-    id: 'warm-hospitality',
-    category: 'Patient Experience',
-    title: 'Warmth & Serene Details',
+    id: 'privacy-personal-attention',
+    category: '04 · Sanctuary Pillar',
+    title: 'Privacy & Personal Attention',
     caption:
-      'Thoughtful interior touches designed to make every clinical visit feel restful.',
-    image: '/clinic/reception-orchids.jpg',
-    alt: 'Floral orchid detail in the AISkin clinic lounge',
-    objectPosition: '36% 52%',
+      'A welcoming setting that respects patient privacy and individual needs.',
+    image: '/clinic/clinic-entrance.jpg',
+    alt: 'Private clinic entrance and personalised care at AISkin',
+    objectPosition: '48% 42%',
   },
   {
-    id: 'clinic-arrival',
-    category: 'Arrival',
-    title: 'Welcome to AISkin',
-    caption:
-      'Seven years of aesthetic and anti-aging care in a discreet clinical setting.',
-    image: '/clinic/clinic-entrance.jpg',
-    alt: 'AISkin Clinic exterior welcome signage',
-    objectPosition: '48% 42%',
+    id: 'warm-attentive-hospitality',
+    category: '05 · Sanctuary Pillar',
+    title: 'Warm & Attentive Hospitality',
+    caption: 'Friendly assistance and thoughtful support throughout your visit.',
+    image: '/clinic/reception-orchids.jpg',
+    alt: 'Warm hospitality and serene floral details at AISkin',
+    objectPosition: '36% 52%',
   },
 ]
 
@@ -234,16 +241,20 @@ export function InstagramGallerySection() {
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-8 md:mb-10">
-          <div className="max-w-2xl">
+          <div className="max-w-3xl">
             <p className="text-[11px] uppercase tracking-[0.22em] text-[#702D35] mb-2.5">
-              Visual Journal · {CLINIC_INFO.instagramHandle}
+              Clinic Sanctuary · {CLINIC_INFO.instagramHandle}
             </p>
-            <h2 className="font-[family-name:var(--font-display)] text-4xl sm:text-5xl lg:text-[3.4rem] leading-[1.04] text-[#292123]">
-              Moments Inside the{' '}
+            <h2 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl lg:text-[3rem] leading-[1.08] text-[#292123]">
+              A Welcoming &amp; Comfortable Environment for{' '}
               <span className="font-[family-name:var(--font-editorial)] italic font-normal text-[#702D35]">
-                Sanctuary.
+                Your Skin Care Journey
               </span>
             </h2>
+            <p className="mt-3 text-sm sm:text-base leading-relaxed text-[#292123]/75 font-light max-w-2xl">
+              Experience a calm, clean and welcoming environment at AISKIN, thoughtfully
+              designed around your comfort, privacy and personalised skin care needs.
+            </p>
           </div>
 
           <a
@@ -257,6 +268,7 @@ export function InstagramGallerySection() {
             <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </a>
         </div>
+
 
         {/* DESKTOP: Interactive Expanding Horizontal Panels (46% Active) */}
         <div
@@ -294,7 +306,7 @@ export function InstagramGallerySection() {
                 onMouseMove={(e) => handlePanelMouseMove(e, isActive)}
                 onMouseLeave={handlePanelMouseLeave}
                 style={{
-                  flex: isActive ? '0 0 46%' : '1 1 0%',
+                  flex: isActive ? '0 0 42%' : '1 1 0%',
                 }}
                 className="gallery-panel group relative h-full overflow-hidden rounded-2xl bg-[#451A23] transition-[flex-basis,flex-grow] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#702D35]"
               >
@@ -351,13 +363,18 @@ export function InstagramGallerySection() {
                     </button>
                   </div>
                 ) : (
-                  /* INACTIVE PANEL: Minimal Compact Title + Expand Cue */
-                  <div className="absolute inset-x-0 bottom-0 p-5 flex items-center justify-between gap-2 text-[#FCF5F2]">
-                    <p className="font-[family-name:var(--font-display)] text-base truncate opacity-90">
-                      {panel.title}
-                    </p>
+                  /* INACTIVE PANEL: Minimal Compact Code + Title + Expand Cue */
+                  <div className="absolute inset-x-0 bottom-0 p-4 flex items-end justify-between gap-2 text-[#FCF5F2]">
+                    <div className="min-w-0">
+                      <span className="block text-[10px] uppercase tracking-[0.2em] text-[#F7C1C1]/80 mb-0.5">
+                        0{idx + 1}
+                      </span>
+                      <p className="font-[family-name:var(--font-display)] text-sm xl:text-base truncate opacity-95">
+                        {panel.title}
+                      </p>
+                    </div>
                     <Plus
-                      className="h-4 w-4 shrink-0 text-[#F7C1C1]/85 transition-transform duration-300 group-hover:rotate-90"
+                      className="h-4 w-4 shrink-0 text-[#F7C1C1]/85 transition-transform duration-300 group-hover:rotate-90 mb-0.5"
                       aria-hidden="true"
                     />
                   </div>
@@ -441,6 +458,7 @@ export function InstagramGallerySection() {
             </div>
           </div>
         </div>
+
       </div>
 
       {/* Full-Screen Media Lightbox */}

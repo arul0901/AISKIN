@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -19,17 +19,17 @@ const BRAND_HIGHLIGHTS = [
   {
     id: 'assessment',
     icon: ShieldCheck,
-    label: 'Individualized Clinical Assessment',
+    label: 'Personalised Skin Assessment & Treatment Planning',
   },
   {
     id: 'hospitality',
     icon: HeartHandshake,
-    label: 'Warm, Unhurried Hospitality',
+    label: 'Advanced Skin Rejuvenation & Aesthetic Treatments',
   },
   {
     id: 'accessible',
     icon: Sparkles,
-    label: 'Transparent & Accessible Care',
+    label: 'Individualised Hair Care Solutions',
   },
 ] as const
 
@@ -235,7 +235,7 @@ export function AboutPreviewSection() {
   return (
     <section
       ref={sectionRef}
-      className="bg-[#FCF5F2] py-20 md:py-28 lg:py-32 overflow-hidden"
+      className="bg-white py-20 md:py-28 lg:py-32 overflow-hidden"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-12 items-center">
@@ -299,32 +299,39 @@ export function AboutPreviewSection() {
 
             <h2
               ref={headlineRef}
-              className="font-[family-name:var(--font-display)] text-[clamp(2.5rem,5.4vw,4.35rem)] leading-[1.02] tracking-[-0.02em] text-[#292123]"
+              className="font-[family-name:var(--font-display)] text-[clamp(2.05rem,4.1vw,3.55rem)] leading-[1.04] tracking-[-0.02em] text-[#292123]"
             >
               <span className="block overflow-hidden pb-1">
-                <span className="about-line-inner block">Where Expertise</span>
+                <span className="about-line-inner block">Expert Skin Care and</span>
               </span>
               <span className="block overflow-hidden pb-2">
                 <span className="about-line-inner block">
-                  Meets{' '}
+                  Aesthetic Treatments in{' '}
                   <span className="font-[family-name:var(--font-editorial)] italic font-normal text-[#702D35]">
-                    Compassion.
+                    Old Washermanpet
                   </span>
                 </span>
               </span>
             </h2>
 
-            <div ref={contentRef} className="mt-6 space-y-6">
-              <p className="about-stagger max-w-lg text-sm sm:text-base leading-[1.75] text-[#292123]/80 font-light">
-                AISkin focuses on personalized, result-oriented aesthetic care—combining
-                refined clinical experiences with warmth, transparency, and accessible
-                pricing.
-              </p>
+            <div ref={contentRef} className="mt-6 space-y-5">
+              <div className="about-stagger space-y-3 max-w-lg text-sm sm:text-base leading-[1.7] text-[#292123]/80 font-light">
+                <p>
+                  AISKIN Aesthetic &amp; Anti-Aging – Skin and Hair Clinic in Old
+                  Washermanpet, Chennai, focuses on personalised skin care and advanced
+                  aesthetic treatments tailored to individual skin concerns and needs.
+                </p>
+                <p>
+                  With over 7 years of clinical aesthetic experience, Dr. Aiswarya follows an
+                  individualised approach to skin assessment and treatment planning, with
+                  additional care for hair concerns and aesthetic goals.
+                </p>
+              </div>
 
               {/* Editorial Pull-Quote */}
               <blockquote className="about-stagger border-l border-[#702D35]/45 pl-5 py-0.5">
                 <p className="font-[family-name:var(--font-editorial)] italic text-xl sm:text-2xl leading-snug text-[#702D35]">
-                  “Beauty is personal. Care should be too.”
+                  “Beautiful skin begins with understanding your skin.”
                 </p>
               </blockquote>
 

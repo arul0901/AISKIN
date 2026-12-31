@@ -282,7 +282,7 @@ export function VitaminScienceSection() {
   }
 
   return (
-    <section className="relative overflow-hidden bg-[#FCF5F2] py-16 lg:py-20 border-t border-[#702D35]/10">
+    <section className="relative overflow-hidden bg-white py-16 lg:py-20 border-t border-[#702D35]/10">
       <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 lg:mb-14">
